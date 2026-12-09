@@ -1,0 +1,27 @@
+# hewtd reference
+
+`hewtd reference [--check] [--json] [-p <docs path>]` writes one generated doc per declared list into `reference/` in the docs root, built only from the coverage detectors (#123).
+
+| Doc | Holds |
+|-----|-------|
+| `reference/schedules.md` | cron files, CI schedules, task-queue beats |
+| `reference/alert-rules.md` | alert rules |
+| `reference/routes.md` | HTTP routes, under their router prefix when it resolves |
+| `reference/cli.md` | CLI commands and flags |
+
+A list with no entries writes nothing (a generated doc left from an earlier run is removed). No OpenAPI is read.
+
+## What a doc holds
+
+- Frontmatter: `generated: true`, `generated_by: hewtd-reference` (the marker), `sources` (the files listed). No date, no `last_updated`, no review stamp; review stays in the ledger (#122).
+- One line per entry: name and `file:line`, in file, then line order. A rerun is byte-identical.
+- Comment text: the comment block above an entry, or a Python docstring's first line, only when it passes the default security gate (no citations option), has no URL or key token and is plain text. Otherwise it is left out.
+- Never a value: cron expressions, thresholds, durations, defaults, hosts, ports, URLs and ids are not stated (the detectors carry none).
+- An unnamed surface (#126) is listed by kind and `file:line`; a surface whose path holds a value is not listed.
+
+## Safety and drift
+
+- A doc at a target path that is not `generated: true` with the marker is never overwritten: the command names it, writes nothing, exits 1.
+- `--check` writes nothing: exit 0 when every doc is current, 1 on drift (missing, stale, extra, or not ours). `last_verified`, `reviewed_by` and the other review stamps are ignored.
+- Generated reference docs count as named only in `hewtd coverage`, never explained.
+- After a write the domain and root indexes are regenerated. `reference` is not a built-in domain: its INDEX is written only when the repo registers it (`hewtd domain add reference`); the docs are otherwise reachable by search and the graph, and `hewtd link-check` passes either way.

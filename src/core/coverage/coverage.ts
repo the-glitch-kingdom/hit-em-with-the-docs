@@ -10,7 +10,7 @@ import { build_position_facet } from './facets.js';
 import { load_doc_texts } from './decide.js';
 import { grade_modules, grade_surfaces, summarize_grades, summarize_modules, type GradeCounts, type GradedModule, type GradedSurface, type GradeSummary } from './grade.js';
 import { list_tracked_files, type LocateResult, type FacetHit } from './locate.js';
-import { DECLARED_LIST_MIN, type DeclaredList } from './merge.js';
+import { build_generate_hint, DECLARED_LIST_MIN, type DeclaredList } from './merge.js';
 import { plan_coverage_misses, type CoveragePlan, type FacetGap } from './plan.js';
 import { detect_modules, detect_surfaces, is_ignored, KIND_LABEL, type Surface, type SurfaceKind } from './surfaces/index.js';
 
@@ -101,7 +101,7 @@ export async function run_coverage(options: { repo_root: string; docs_root: stri
     const count = list_counts.get(key) ?? 0;
     const list = LIST_KIND[surface.kind];
     if (list && count >= DECLARED_LIST_MIN && surface.grade === 'absent') {
-      const entry = generate.get(key) ?? { kind: list.kind, file: surface.file, count, absent: 0, suggestion: `${surface.file} declares ${count} ${list.what}: generate the reference from the code (or point the doc at it) instead of writing them out, so it cannot go stale` };
+      const entry = generate.get(key) ?? { kind: list.kind, file: surface.file, count, absent: 0, suggestion: build_generate_hint(surface.file, count, list.what, list.kind) };
       entry.absent++;
       generate.set(key, entry);
     } else drafted.push(surface);

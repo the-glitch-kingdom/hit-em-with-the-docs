@@ -1,0 +1,86 @@
+{
+ "note": "16 misses, each given in two input forms: gaps.jsonl (the eval question set: id, q, facets) and gaps.v1.json (adds tier, nearest_doc, missing_facets). @@PASS@@ is a runtime-built value. doc: the right target (null = a new doc). floor: targets right out of 16.",
+ "floor": 14,
+ "cases": [
+  {
+   "id": "alert-latency",
+   "kind": "new",
+   "doc": null
+  },
+  {
+   "id": "alert-window",
+   "kind": "new",
+   "doc": null
+  },
+  {
+   "id": "sweep-rows",
+   "kind": "new",
+   "doc": null
+  },
+  {
+   "id": "trial-series",
+   "kind": "new",
+   "doc": null
+  },
+  {
+   "id": "purge-signups",
+   "kind": "new",
+   "doc": null
+  },
+  {
+   "id": "reap-minutes",
+   "kind": "new",
+   "doc": null
+  },
+  {
+   "id": "retry-policy",
+   "kind": "extend",
+   "doc": "queue/retries.md"
+  },
+  {
+   "id": "cache-ttl",
+   "kind": "covered",
+   "doc": "ops/cache.md"
+  },
+  {
+   "id": "upload-purge",
+   "kind": "extend",
+   "doc": "ops/uploads.md"
+  },
+  {
+   "id": "weak-nearest",
+   "kind": "new",
+   "doc": null
+  },
+  {
+   "id": "worker-start",
+   "kind": "extend",
+   "doc": "ops/worker.md"
+  },
+  {
+   "id": "gone-code",
+   "kind": "new",
+   "doc": null
+  },
+  {
+   "id": "retry-cap",
+   "kind": "new",
+   "doc": null
+  },
+  {
+   "id": "audit-flags",
+   "kind": "new",
+   "doc": null
+  },
+  {
+   "id": "delete-check",
+   "kind": "new",
+   "doc": null
+  },
+  {
+   "id": "drain-batch",
+   "kind": "new",
+   "doc": null
+  }
+ ]
+}

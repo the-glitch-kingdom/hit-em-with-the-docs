@@ -189,7 +189,8 @@ function find_majority_folder(folders: string[]): string {
   }
 }
 
-export function resolve_decision(miss: CoverageMiss, located: Pick<LocateResult, 'code' | 'instructions' | 'weak'>, docs: DocText[]): Decision {
+/** `holds_withheld` counts the withheld (value-only) facets a doc already holds: it ranks which doc to extend (#130), never covers a miss and is never shown. */
+export function resolve_decision(miss: CoverageMiss, located: Pick<LocateResult, 'code' | 'instructions' | 'weak'>, docs: DocText[], holds_withheld?: (doc: DocText) => number): Decision {
   const facets = miss.facets;
   const withheld_facets = miss.withheld ?? 0;
   const total = facets.length + withheld_facets;
@@ -198,7 +199,7 @@ export function resolve_decision(miss: CoverageMiss, located: Pick<LocateResult,
     const matched = match_facets(compiled.map(({ regex }) => regex), doc.text.split('\n'), 1);
     return compiled.filter((_, i) => matched[i]?.length).map(({ facet }) => facet);
   };
-  const counts = docs.map((doc) => ({ doc, held: held_by(doc) }));
+  const counts = docs.map((doc) => { const held = held_by(doc); return { doc, held, weight: held.length + (holds_withheld?.(doc) ?? 0) }; });
   const ranked = [...counts].sort((a, b) => b.held.length - a.held.length || a.doc.path.localeCompare(b.doc.path));
   const notes: string[] = [];
   const flags: string[] = [];
@@ -255,17 +256,17 @@ export function resolve_decision(miss: CoverageMiss, located: Pick<LocateResult,
   const closeness = (doc: DocText): number => (doc.sources.some((source) => near_dirs.has(dirname(source))) ? 0 : 1);
   const names_source = (doc: DocText): number => (miss.named && cited_by.includes(doc.path) ? 0 : 1);
   const order = (a: (typeof counts)[number], b: (typeof counts)[number]): number =>
-    b.held.length - a.held.length || Number(b.doc.path === eval_path) - Number(a.doc.path === eval_path) || names_source(a.doc) - names_source(b.doc) || closeness(a.doc) - closeness(b.doc) || a.doc.sources.length - b.doc.sources.length || a.doc.path.localeCompare(b.doc.path);
-  const enough = counts.filter((item) => !is_knowledge_base(item.doc) && total && item.held.length / total >= EXTEND_MIN_SHARE).sort(order);
+    b.weight - a.weight || Number(b.doc.path === eval_path) - Number(a.doc.path === eval_path) || names_source(a.doc) - names_source(b.doc) || closeness(a.doc) - closeness(b.doc) || a.doc.sources.length - b.doc.sources.length || a.doc.path.localeCompare(b.doc.path);
+  const enough = counts.filter((item) => !is_knowledge_base(item.doc) && total && item.weight / total >= EXTEND_MIN_SHARE).sort(order);
   const pick = enough.find((item) => !is_hub_doc(item.doc)) ?? enough[0];
-  if (pick) return finish({ kind: 'extend', doc: pick.doc.path, held: pick.held.length, missing_facets: miss.named ? facets : facets.filter((facet) => !pick.held.includes(facet)) });
+  if (pick) return finish({ kind: 'extend', doc: pick.doc.path, held: pick.weight, missing_facets: miss.named ? facets : facets.filter((facet) => !pick.held.includes(facet)) });
   // 2. else the most specific non-hub doc that cites the located code (its cited lines, when it says which) and is about the question (#118):
   //    it holds a facet, or shares distinctive question terms; the eval's nearest doc holding a facet counts without citing
   const query_terms = get_distinctive_terms(miss.query);
   const strong_terms = new Set([...get_identifier_terms(miss.query), ...get_distinctive_terms(facets.join(' '))]);
   // the eval's nearest doc is preferred only when it holds a facet that names code (not weak, located or identifier-like) and is cited or relevant
   const is_distinctive = (facet: string): boolean => !is_weak(facet) && (!!located.code.get(facet)?.length || /[A-Za-z0-9]_[A-Za-z0-9]|[a-z][A-Z]|\d/.test(facet.replace(/\\./g, '')));
-  const qualifies = ({ doc, held }: (typeof counts)[number]): { ok: boolean; preferred: boolean } => {
+  const qualifies = ({ doc, held, weight }: (typeof counts)[number]): { ok: boolean; preferred: boolean } => {
     if (is_hub_doc(doc) || is_knowledge_base(doc)) return { ok: false, preferred: false };
     const cites = cited_by.includes(doc.path) && doc.sources.length <= SPECIFIC_MAX_SOURCES && covers_hits(doc, code_hits);
     const relevant = is_relevant_to_query(doc, query_terms, strong_terms);
@@ -273,11 +274,11 @@ export function resolve_decision(miss: CoverageMiss, located: Pick<LocateResult,
     const lists_file = doc.sources.some((source) => source_files.includes(source) && counts.filter((other) => other.doc.sources.includes(source)).length <= SPECIFIC_MAX_SOURCES);
     const titled = lists_file && has_title_term(doc, query_terms);
     const preferred = doc.path === eval_path && held.some(is_distinctive) && (cites || relevant);
-    return { ok: (cites && (held.length > 0 || relevant)) || titled || preferred, preferred };
+    return { ok: (cites && (weight > 0 || relevant)) || titled || preferred, preferred };
   };
   const citing = counts.map((item) => ({ item, ...qualifies(item) })).filter(({ ok }) => ok)
-    .sort((a, b) => Number(b.preferred) - Number(a.preferred) || b.item.held.length - a.item.held.length || order(a.item, b.item))[0]?.item;
-  if (citing) return finish({ kind: 'extend', doc: citing.doc.path, held: citing.held.length, missing_facets: facets.filter((facet) => !citing.held.includes(facet)) });
+    .sort((a, b) => Number(b.preferred) - Number(a.preferred) || b.item.weight - a.item.weight || order(a.item, b.item))[0]?.item;
+  if (citing) return finish({ kind: 'extend', doc: citing.doc.path, held: citing.weight, missing_facets: facets.filter((facet) => !citing.held.includes(facet)) });
 
   // new doc: the folder where the docs about nearby code live
   const votes = new Map<string, DocText[]>();

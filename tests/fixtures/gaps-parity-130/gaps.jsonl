@@ -1,0 +1,16 @@
+{"id": "alert-latency", "q": "when does the latency alert fire", "facets": ["alert_latency_ms"]}
+{"id": "alert-window", "q": "how wide is the alert window", "facets": ["alert_window_minutes"]}
+{"id": "sweep-rows", "q": "what does the nightly idle cleanup do", "facets": ["sweep_idle_rows"]}
+{"id": "trial-series", "q": "which email series do trials get", "facets": ["send_trial_series"]}
+{"id": "purge-signups", "q": "how are signup rows purged", "facets": ["purge_signup_rows"]}
+{"id": "reap-minutes", "q": "after how long is an idle session reaped", "facets": ["reap_after_minutes"]}
+{"id": "retry-policy", "q": "how are failed queue jobs retried", "facets": ["retry_limit", "backoff_seconds", "jitter_ratio", "dead_letter_name"]}
+{"id": "cache-ttl", "q": "how long does the cache keep entries", "facets": ["cache_ttl_seconds", "eviction_policy"]}
+{"id": "upload-purge", "q": "how long are uploads kept before purge", "facets": ["upload_retention_days", "upload_purge_hour"]}
+{"id": "weak-nearest", "q": "how many rows does an export page hold", "facets": ["export_page_size", "export_row_cap", "410"]}
+{"id": "worker-start", "q": "how does the worker start", "facets": ["@@PASS@@", "start_worker", "open_pool"]}
+{"id": "gone-code", "q": "which status code means the resource is gone", "facets": ["gone_response_code", "gone_retry_after", "410"]}
+{"id": "retry-cap", "q": "how many times is a call retried", "facets": ["RETRY_CAP = 7"]}
+{"id": "audit-flags", "q": "how does the audit gate fix the lockfile", "facets": ["--omit=dev", "npm audit fix --package-lock-only"]}
+{"id": "delete-check", "q": "who may delete a record", "facets": ["has_permission"]}
+{"id": "drain-batch", "q": "how many items does the drain take per batch", "facets": ["drain_batch_size"]}

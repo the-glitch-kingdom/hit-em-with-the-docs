@@ -1,0 +1,244 @@
+{
+ "version": 1,
+ "source": "eval fixture",
+ "gaps": [
+  {
+   "id": "alert-latency",
+   "tier": "dev",
+   "query": "when does the latency alert fire",
+   "used_doc": null,
+   "count": 1,
+   "facets": [
+    "alert_latency_ms"
+   ],
+   "nearest_doc": {
+    "path": "monitoring/alerting-map.md",
+    "facet_coverage": "0/1",
+    "rank": 1
+   },
+   "missing_facets": [
+    "alert_latency_ms"
+   ]
+  },
+  {
+   "id": "alert-window",
+   "tier": "dev",
+   "query": "how wide is the alert window",
+   "used_doc": null,
+   "count": 1,
+   "facets": [
+    "alert_window_minutes"
+   ],
+   "nearest_doc": {
+    "path": "monitoring/alerting-map.md",
+    "facet_coverage": "0/1",
+    "rank": 1
+   },
+   "missing_facets": [
+    "alert_window_minutes"
+   ]
+  },
+  {
+   "id": "sweep-rows",
+   "tier": "dev",
+   "query": "what does the nightly idle cleanup do",
+   "used_doc": null,
+   "count": 1,
+   "facets": [
+    "sweep_idle_rows"
+   ]
+  },
+  {
+   "id": "trial-series",
+   "tier": "dev",
+   "query": "which email series do trials get",
+   "used_doc": null,
+   "count": 1,
+   "facets": [
+    "send_trial_series"
+   ]
+  },
+  {
+   "id": "purge-signups",
+   "tier": "dev",
+   "query": "how are signup rows purged",
+   "used_doc": null,
+   "count": 1,
+   "facets": [
+    "purge_signup_rows"
+   ]
+  },
+  {
+   "id": "reap-minutes",
+   "tier": "dev",
+   "query": "after how long is an idle session reaped",
+   "used_doc": null,
+   "count": 1,
+   "facets": [
+    "reap_after_minutes"
+   ]
+  },
+  {
+   "id": "retry-policy",
+   "tier": "dev",
+   "query": "how are failed queue jobs retried",
+   "used_doc": null,
+   "count": 1,
+   "facets": [
+    "retry_limit",
+    "backoff_seconds",
+    "jitter_ratio",
+    "dead_letter_name"
+   ],
+   "nearest_doc": {
+    "path": "ops/queue-ops.md",
+    "facet_coverage": "0/4",
+    "rank": 3
+   },
+   "missing_facets": [
+    "retry_limit",
+    "backoff_seconds",
+    "jitter_ratio",
+    "dead_letter_name"
+   ]
+  },
+  {
+   "id": "cache-ttl",
+   "tier": "dev",
+   "query": "how long does the cache keep entries",
+   "used_doc": null,
+   "count": 1,
+   "facets": [
+    "cache_ttl_seconds",
+    "eviction_policy"
+   ],
+   "nearest_doc": {
+    "path": "ops/cache.md",
+    "facet_coverage": "2/2",
+    "rank": 8
+   },
+   "missing_facets": []
+  },
+  {
+   "id": "upload-purge",
+   "tier": "dev",
+   "query": "how long are uploads kept before purge",
+   "used_doc": null,
+   "count": 1,
+   "facets": [
+    "upload_retention_days",
+    "upload_purge_hour"
+   ],
+   "nearest_doc": {
+    "path": "ops/uploads.md",
+    "facet_coverage": "1/2",
+    "rank": 1
+   },
+   "missing_facets": [
+    "upload_purge_hour"
+   ]
+  },
+  {
+   "id": "weak-nearest",
+   "tier": "dev",
+   "query": "how many rows does an export page hold",
+   "used_doc": null,
+   "count": 1,
+   "facets": [
+    "export_page_size",
+    "export_row_cap",
+    "410"
+   ],
+   "nearest_doc": {
+    "path": "ops/exports.md",
+    "facet_coverage": "1/3",
+    "rank": 2
+   },
+   "missing_facets": [
+    "export_row_cap",
+    "410"
+   ]
+  },
+  {
+   "id": "worker-start",
+   "tier": "dev",
+   "query": "how does the worker start",
+   "used_doc": null,
+   "count": 1,
+   "facets": [
+    "@@PASS@@",
+    "start_worker",
+    "open_pool"
+   ],
+   "nearest_doc": {
+    "path": "ops/worker.md",
+    "facet_coverage": "2/3",
+    "rank": 1
+   },
+   "missing_facets": [
+    "open_pool"
+   ]
+  },
+  {
+   "id": "gone-code",
+   "tier": "dev",
+   "query": "which status code means the resource is gone",
+   "used_doc": null,
+   "count": 1,
+   "facets": [
+    "gone_response_code",
+    "gone_retry_after",
+    "410"
+   ]
+  },
+  {
+   "id": "retry-cap",
+   "tier": "dev",
+   "query": "how many times is a call retried",
+   "used_doc": null,
+   "count": 1,
+   "facets": [
+    "RETRY_CAP = 7"
+   ]
+  },
+  {
+   "id": "audit-flags",
+   "tier": "dev",
+   "query": "how does the audit gate fix the lockfile",
+   "used_doc": null,
+   "count": 1,
+   "facets": [
+    "--omit=dev",
+    "npm audit fix --package-lock-only"
+   ]
+  },
+  {
+   "id": "delete-check",
+   "tier": "dev",
+   "query": "who may delete a record",
+   "used_doc": null,
+   "count": 1,
+   "facets": [
+    "has_permission"
+   ]
+  },
+  {
+   "id": "drain-batch",
+   "tier": "dev",
+   "query": "how many items does the drain take per batch",
+   "used_doc": null,
+   "count": 1,
+   "facets": [
+    "drain_batch_size"
+   ],
+   "nearest_doc": {
+    "path": "overview/code-map.md",
+    "facet_coverage": "0/1",
+    "rank": 2
+   },
+   "missing_facets": [
+    "drain_batch_size"
+   ]
+  }
+ ]
+}

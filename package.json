@@ -49,7 +49,7 @@
     "lint:naming": "eslint src --ext .ts -c .eslintrc.naming.json",
     "format": "prettier --write \"src/**/*.ts\"",
     "typecheck": "tsc --noEmit",
-    "gate:gaps": "npm run build && node scripts/gate-gaps.mjs",
+    "gate:gaps": "npm run build && node scripts/gate-gaps.mjs && node scripts/gate-gaps-parity.mjs",
     "gate:coverage": "npm run build && node scripts/gate-coverage.mjs",
     "prepublishOnly": "npm run build:all && npm run gate:gaps && npm run gate:coverage && npm run test && bash scripts/validate-version.sh",
     "postinstall": "node scripts/link-skills.js",

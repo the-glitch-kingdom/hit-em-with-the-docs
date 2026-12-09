@@ -93,6 +93,7 @@ const find_line = (text: string, index: number): number => text.slice(0, index).
 /** #129: doc and draft text only. `repo_root` unknown means only the `dir/file.ext:N` form passes. */
 export interface CitationOptions { citations?: { repo_root?: string | undefined } }
 const SOURCE_EXTENSION = /\.(?:py|ts|tsx|js|jsx|mjs|cjs|go|java|kt|rb|rs|php|cs|c|h|cpp|sh|yml|yaml|md|sql|toml|json)$/i;
+const CC_TLD_EXTENSION = /\.(?:py|rs|sh|md|kt|cs)$/i;
 const CITATION_DIR = /^(?:\.{1,2}|\.?[\w-]+)$/;
 /** A `path/file.ext:N` citation, not a host and port: a slash form needs a source-file name under plain folders, a bare name needs the exact file at the repo root; an existing file bounds N by its line count. */
 function is_file_citation(match: RegExpMatchArray, repo_root: string | undefined): boolean {
@@ -108,7 +109,8 @@ function is_file_citation(match: RegExpMatchArray, repo_root: string | undefined
   const number = Number(match[0].slice(match[0].lastIndexOf(':') + 1));
   const abs_path = repo_root ? resolve(repo_root, path_text.replace(/^\//, '')) : undefined;
   const exists = !!abs_path && !relative(repo_root!, abs_path).startsWith('..') && existsSync(abs_path) && statSync(abs_path).isFile();
-  if (!exists) return segments.length > 0;
+  // a missing file whose extension is also a country TLD (.sh, .md, .py, .rs, .kt, .cs) is a citation only as a plain file name: `x/db.acme.sh:5432` and `x/10-0-0-5.rs:8080` are hosts
+  if (!exists) return segments.length > 0 && !(CC_TLD_EXTENSION.test(name) && !/^[A-Za-z_][\w-]*\.\w+$/.test(name));
   const lines = readFileSync(abs_path!, 'utf-8').split('\n');
   return number <= lines.length - (lines[lines.length - 1] === '' ? 1 : 0);
 }

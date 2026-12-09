@@ -44,6 +44,13 @@ describe('file:line citations in doc and draft text (#129)', () => {
       }
     }
   });
+  it('a host whose last label is also a source extension stays blocked behind a folder-like prefix, unless the file exists (review)', () => {
+    for (const text of ['The DB is at x/pg-main.acme.sh:5432', 'x/vault.acme.py:8200', 'x/10-0-0-5.rs:8080', 'replica: x/billing-db.corp.md:5432']) {
+      expect(rules_in(text, repo_root), text).toContain('host-port');
+    }
+    expect(blocked('see src/a.test.ts:12', repo_root)).toBe(false);
+    expect(blocked('see src/my_file.py:12', repo_root)).toBe(false);
+  });
   it('without the opt-in the gate is unchanged, and code-side detection never changes', () => {
     expect(check_security_gate('see backend/app/services/payment_service.py:123', 'draft', config).map((finding) => finding.rule)).toContain('host-port');
     expect(find_value_in_name('payment_service.py:123')).toBeDefined();

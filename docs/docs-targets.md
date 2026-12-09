@@ -19,6 +19,7 @@ never fails `audit --strict` (like `DOCS_UNREVIEWED`).
 | archive candidates still active | `archive_candidates.max` 0 | `hewtd archive-candidates` |
 | named flows with an overview doc | `flows` (default `[]`: not applicable) | write a `kind: overview` doc |
 | code surfaces explained in a doc, one row per surface kind (opt-in, 3.7.0) | `code_coverage.min` 0.8, only when `targets.code_coverage` is set | `hewtd coverage --write-review` |
+| module files explained in a doc (opt-in, 3.10.0; `code_coverage_module`) | same `code_coverage.min`, only when `targets.code_coverage` and `coverage.modules` are both set | name or cite the modules, see [coverage.md](./coverage.md) |
 
 Active docs are the docs triage judges, minus `reports/`, `drafts/`, generated docs and `tier: plan`; `archive/`,
 INDEX and REGISTRY are never listed.

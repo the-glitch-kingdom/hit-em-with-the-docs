@@ -2,6 +2,8 @@
 
 `hewtd reference [--check] [--json] [-p <docs path>]` writes one generated doc per declared list into `reference/` in the docs root, built only from the coverage detectors (#123).
 
+Run `hewtd reference` to write, and `hewtd reference --check` in pre-commit or CI to exit 1 on drift. `hewtd coverage` counts these docs as named only.
+
 | Doc | Holds |
 |-----|-------|
 | `reference/schedules.md` | cron files, CI schedules, task-queue beats |

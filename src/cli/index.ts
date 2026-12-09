@@ -1263,6 +1263,10 @@ What is skipped and how names match (details: docs/coverage.md, "What is skipped
   route prefix       a route is named by its local path, by its router prefix + path, or by the
                      method + full path (FastAPI APIRouter/include_router, Express app.use)
   unnamed            a surface whose name held a value is listed by kind and file:line, never graded
+  modules            with coverage.modules set, matching source files are graded in a Modules row (min_lines
+                     non-blank lines, tests/generated/migrations never); unset, output is unchanged
+  reference docs     docs written by hewtd reference (generated_by: hewtd-reference) count as named only,
+                     never explained (docs/reference-command.md)
 
 Never overwrites a doc and never edits the knowledge base. Full guide: docs/coverage.md`)
   .action(async (options) => {

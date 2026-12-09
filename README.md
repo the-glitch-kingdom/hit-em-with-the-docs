@@ -10,6 +10,8 @@
 > You still need to remember to use this plugin when creating documentation! As projects grow, documentation needs to be created and maintained. You'll need to invoke this plugin or ask an LLM to create documentation for your features, workflows, or infrastructure. This plugin must be invoked to create, update, or maintain your docs.
 
 > [!NOTE]
+> **3.10.0** (#127, #123) adds two opt-in coverage features: `coverage.modules` grades source files that declare no other surface in their own `Modules` row (headline ratio unchanged, unset means output identical to 3.9.0), and `hewtd reference [--check]` writes generated reference docs (schedules, alert rules, routes, CLI) from the coverage detectors, names and `file:line` only, never a value. `hewtd coverage` counts those docs as named only, never explained. See [`CHANGELOG.md`](./CHANGELOG.md), [`docs/coverage.md`](./docs/coverage.md) and [`docs/reference-command.md`](./docs/reference-command.md).
+>
 > **3.9.0** fixes ten issues (#122, #124, #125, #126, #128, #129, #130, #131, #132, #133 with #49): `reconcile --apply` writes nothing into a `generated: true` doc, `reconcile --gaps` reaches the same targets from both input forms, a `path/file.py:123` citation is not a host and port, `hewtd coverage` accepts a route's router prefix, skips route text in docstrings and comments and lists unnamed surfaces apart, the root `INDEX.md` anchors match their headings, `hewtd guard --staged` (a pre-commit line, warns unless `reconcile.require_guard`) flags a doc deleted outside `archive/` and a stale generated index, and `glob` 14 with `zod` 4 clear `npm audit`. See [`CHANGELOG.md`](./CHANGELOG.md), [`docs/coverage.md`](./docs/coverage.md) and [`docs/enforcement.md`](./docs/enforcement.md).
 
 > [!NOTE]

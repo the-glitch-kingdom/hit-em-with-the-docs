@@ -153,6 +153,10 @@ Many source files declare none of the surfaces above (services, components, hook
 - A path that holds a value (an IP or an id in a folder or file name) is counted under `held` and never named.
 - Reported in its own `Modules` row in the text and under `modules` in `--json` (`total`, `absent`, `named`, `explained`, `held`, `entries` of `{ file, grade }`). The headline ratio and `by_kind` do not change. Modules are graded only; no drafts. With `targets.code_coverage` set too, `hewtd audit` adds a `code_coverage_module` row.
 
+## Reference docs count as named only (3.10.0, #123)
+
+A doc written by [`hewtd reference`](./reference-command.md) (`generated_by: hewtd-reference`) is read by `hewtd coverage` even though it is `generated: true`, but it grades a surface `named` only, never `explained`, for surfaces and modules alike: a generated list names what the code declares and says nothing about why. Other `generated: true` docs are still skipped. With no reference docs present, output is byte-identical to 3.9.0. `reconcile --gaps` and drafts still skip reference docs.
+
 ## Ignore list
 
 `coverage.ignore` in `.claude/hit-em-with-the-docs.json`: surfaces held on purpose. Each entry is a path prefix

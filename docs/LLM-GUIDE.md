@@ -146,6 +146,8 @@ Use Bash to run these. They're all available via `npx --no @theglitchking/hit-em
 | `hewtd secrets --staged` | Scan only lines the staged diff adds for secrets (2.19.0); exit 1 with masked findings. `--baseline-add <file:line> --reason "..."` and `--baseline-prune` manage `.hewtd/secrets-baseline.json`. See `docs/write-time-guards.md`. |
 | `hewtd upgrade-check [--fix] [--record] [--json]` | After an update (3.3.0): read-only checklist of what this repo must change, from `upgrade-notes.json` since `last_upgrade_check`: version skew, new config keys, pre-commit block (exact lines for a custom hooks path), skill links, doc template, `vault.schema.yml`, instruction drift (`file:line`). `--fix` does only the safe items and records `last_upgrade_check` once no item needs action. See `docs/upgrade-check.md`. |
 | `hewtd coverage` (3.9.0) | Also lists surfaces it cannot name as `unnamed` (kind and `file:line`, outside the ratio; `--json` key `unnamed`), accepts a route's router prefix, and skips route text in docstrings and comments (#124-#126) |
+| `hewtd coverage` (3.10.0) | Opt-in `coverage.modules` (`include`, `exclude`, `min_lines` 15) grades source files that declare no other surface in a `Modules` row (`modules` in `--json`), outside the headline ratio; a doc written by `hewtd reference` counts as named only, never explained (#127, #123) |
+| `hewtd reference [--check] [--json]` | (3.10.0, #123) Write `reference/schedules.md`, `alert-rules.md`, `routes.md`, `cli.md` from the coverage detectors: names and `file:line`, never a value; never overwrites a doc it did not generate; `--check` exits 1 on drift. See `docs/reference-command.md`. |
 | `hewtd guard --staged [--hook]` | The lifecycle guard on staged changes (3.9.0, #131), run by the pre-commit block: flags a doc deleted outside `archive/` and a generated INDEX/REGISTRY that is not a fresh render of the staged tree. Warns; `reconcile.require_guard: true` blocks. See `docs/enforcement.md`. |
 | `hewtd hooks install\|uninstall` | Opt-in pre-commit block running `hewtd secrets --staged` and `hewtd reconcile --changed --check --cached` (warns about staged docs not reviewed; blocks only with `reconcile.require_review: true`). Since 3.3.0 also `post-merge` / `post-checkout` blocks running `hewtd graph --quiet` in the background (3.4.0; `hewtd graph` locks itself, so git never waits for it). Appended, never overwrites a hook or a graph block you edited; uninstall is byte-exact. |
 | `hewtd graph [--quiet]` | Write only `.hewtd/graph.json` (3.3.0). |
@@ -236,7 +238,8 @@ Details: `docs/retrieval-fields.md`.
 - `docs/upgrade-check.md` — `hewtd upgrade-check`: what a repo must change after an update, the `upgrade-notes.json` format (3.3.0)
 - `docs/reconcile.md` — reconciling existing docs with the code
 - `docs/cold-rotation.md` — stage, reconcile a copy, promote it and keep the old tree as a cold generation, undo (3.2.0)
-- `docs/coverage.md` — `hewtd coverage` (3.7.0, 3.8.0): surfaces, grades, ignore list, audit target, gate
+- `docs/coverage.md` — `hewtd coverage` (3.7.0, 3.8.0, 3.10.0): surfaces, grades, modules, ignore list, audit target, gate
+- `docs/reference-command.md` — `hewtd reference` (3.10.0): generated reference docs, safety and drift
 - `docs/gaps-format.md` — the `gaps.v1` search-gaps file read by `hewtd reconcile --gaps` (2.21.0; coverage-miss fields 3.5.0)
 - `docs/graph-export.md` — the `.hewtd/graph.json` doc-to-code export (2.20.0; written by `hewtd index` and `reconcile --apply`, `graph_export: false` disables; `hewtd index --no-graph` skips it for one run, 2.22.0; each symbol carries `file_kind`)
 - `docs/retrieval-fields.md` — the retrieval standard, warning codes, config

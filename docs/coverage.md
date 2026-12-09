@@ -139,6 +139,24 @@ value) has no name a doc could contain, so it is never graded. It is reported as
 `file:line` only (never the name text), is outside the coverage ratio, and sits under the new `unnamed` key of
 `--json` (`{ total, by_kind, entries: [{ kind, file, line }] }`). A surface whose file path holds a value stays held, as before.
 
+## Module surfaces (opt-in, 3.10.0, #127)
+
+Many source files declare none of the surfaces above (services, components, hooks, scripts). `coverage.modules` in `.claude/hit-em-with-the-docs.json` lists them as `module` surfaces:
+
+```json
+{ "coverage": { "modules": { "include": ["src/**"], "exclude": ["src/legacy/**"], "min_lines": 15 } } }
+```
+
+- `include` (required, globs or path prefixes; `**` for everything), `exclude` (globs) and `min_lines` (default 15 non-blank lines). A block without `include` is off. Unset, nothing changes: no `modules` key, no extra text, the same output as 3.9.0.
+- Every git-tracked file that matches `include`, not `exclude`, and has at least `min_lines` non-blank lines is a module. Tests, generated code, migrations, `node_modules`, `vendor/`, `coverage.ignore` paths, credential stores and key, env or certificate files (`.aws/`, `.ssh/`, `.pgpass`, `*.tfvars`, `*.tfstate`, `*.pem`, any path segment naming a secret, credential, password or token) and symlinks leaving the repo are never modules, even when `include` names them.
+- A module is matched by its repo path, or by its file stem written in backticks (a bare stem such as `index` is a word, not a name). A doc names a module by writing either, or by citing the file or a folder holding it in `sources`. It explains it when it cites the file itself (a folder citation never explains) and has a sentence or a section about it, the same rule as every other surface.
+- A path that holds a value (an IP or an id in a folder or file name) is counted under `held` and never named.
+- Reported in its own `Modules` row in the text and under `modules` in `--json` (`total`, `absent`, `named`, `explained`, `held`, `entries` of `{ file, grade }`). The headline ratio and `by_kind` do not change. Modules are graded only; no drafts. With `targets.code_coverage` set too, `hewtd audit` adds a `code_coverage_module` row.
+
+## Reference docs count as named only (3.10.0, #123)
+
+A doc written by [`hewtd reference`](./reference-command.md) (`generated_by: hewtd-reference`) is read by `hewtd coverage` even though it is `generated: true`, but it grades a surface `named` only, never `explained`, for surfaces and modules alike: a generated list names what the code declares and says nothing about why. Other `generated: true` docs are still skipped. With no reference docs present, output is byte-identical to 3.9.0. `reconcile --gaps` and drafts still skip reference docs.
+
 ## Ignore list
 
 `coverage.ignore` in `.claude/hit-em-with-the-docs.json`: surfaces held on purpose. Each entry is a path prefix

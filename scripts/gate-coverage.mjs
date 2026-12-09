@@ -66,6 +66,11 @@ try {
   const wrote_nothing = !existsSync(join(repo, '.hewtd'));
   const main = run(['--json', '--write-review']);
   const out = parse(main);
+  // #127: the same repo with coverage.modules on; a second read-only run, so the main run above is the unconfigured one
+  writeFileSync(join(repo, '.claude/hit-em-with-the-docs.json'), JSON.stringify({ coverage: { ignore: [{ name: 'LEGACY_LIMIT', reason: 'slated for removal' }], modules: { include: ['lib/**'], exclude: [] } } }));
+  const with_modules = run(['--json']);
+  const modules_out = parse(with_modules);
+  const modules_text = run([]).stdout;
   const review = await load_review(join(repo, out.coverage_review));
   const entries = review.entries.map(({ entry }) => entry);
   const entry_text = (entry) => [entry.draft ?? '', ...(entry.patch ?? []).map((patch) => patch.new)].join('\n');
@@ -155,7 +160,7 @@ try {
     ...(out.coverage.proposals.some((proposal) => proposal.kind === 'new' && proposal.doc && existsSync(join(repo, '.documentation', proposal.doc))) ? ['a new doc would overwrite an existing one'] : []),
   ]);
   // no value that must never be written, anywhere the gate writes
-  const outputs = [table.stdout, main.stdout, ...readdirSync(join(repo, '.hewtd'), { recursive: true }).filter((file) => /\.(md|json|jsonl)$/.test(file)).map((file) => { try { return readFileSync(join(repo, '.hewtd', file), 'utf-8'); } catch { return ''; } })];
+  const outputs = [table.stdout, main.stdout, with_modules.stdout, modules_text, ...readdirSync(join(repo, '.hewtd'), { recursive: true }).filter((file) => /\.(md|json|jsonl)$/.test(file)).map((file) => { try { return readFileSync(join(repo, '.hewtd', file), 'utf-8'); } catch { return ''; } })];
   group('no secret or value-named value in any output', [secret_value, port_value].filter((value) => outputs.some((text) => text.includes(value))).map((value) => `a value was written (${value.slice(0, 2)}...)`));
 
   // every detector kind needs a scored case, and a surface nobody expects fails unless it is allowlisted with a reason
@@ -165,6 +170,21 @@ try {
   group('every detector kind has a case; no unexpected surface', [
     ...Object.keys(KIND_LABEL).filter((kind) => !scored.some((spec) => spec.kind === kind)).map((kind) => `no case for detector kind ${kind}`),
     ...out.surfaces.filter((found) => ![...scored, ...unscored].some((spec) => same(spec, found))).map((found) => `unexpected surface ${found.kind} ${found.name} at ${found.file}:${found.line}`),
+  ]);
+
+  const want = expected.modules;
+  const got = modules_out.modules;
+  group('modules (#127): opt-in, own row, graded, tests/generated/migrations/small files left out, headline unchanged', [
+    ...(!want ? ['malformed spec: expected.modules is missing'] : []),
+    ...(out.modules !== undefined ? ['the unconfigured run reports modules'] : []),
+    ...(!got ? ['the configured run has no modules'] : []),
+    ...(want && got ? [
+      ...(JSON.stringify(got.entries) !== JSON.stringify(want.entries) ? [`entries ${JSON.stringify(got.entries)}`] : []),
+      ...(got.held !== want.held ? [`held ${got.held}, expected ${want.held}`] : []),
+      ...want.not_listed.filter((file) => got.entries.some((entry) => entry.file === file)).map((file) => `${file} was listed`),
+      ...(JSON.stringify(modules_out.summary) !== JSON.stringify(out.summary) ? ['the headline summary changed with modules on'] : []),
+      ...(!/Modules/.test(modules_text) ? ['no Modules section in the text'] : []),
+    ] : []),
   ]);
 
   const width = Math.max(...rows.map((row) => row.id.length));

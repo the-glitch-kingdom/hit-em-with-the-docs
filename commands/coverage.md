@@ -20,7 +20,9 @@ Per surface kind and code area: `absent` (no doc names it), `named` (a doc names
 
 Before you call a surface a miss, check **What is skipped and how names match** in `docs/coverage.md`: docs with `generated: true` and generated code files are skipped; a single-word CI job, CI workflow or CLI command name counts only in backticks; a route is named by its local path, its router prefix plus path, or the method plus the full path; a route in a docstring or comment is not a surface; unnamed surfaces are listed apart. Often the fix is to write the name the way the matcher reads it, not a new doc.
 
-A kind listed under "generate the reference first" is a list the code declares (schedules, alert rules, routes, CLI flags, config keys): recommend generating or linking the reference from the code rather than writing the entries out, so it cannot go stale.
+With `coverage.modules` set (3.10.0), a separate `Modules` row grades source files that declare no other surface; it is outside the ratio and is graded only, never drafted. A doc written by `hewtd reference` (`generated_by: hewtd-reference`) counts as `named` only, never `explained`. See `docs/coverage.md` and `docs/reference-command.md`.
+
+A kind listed under "generate the reference first" is a list the code declares (schedules, alert rules, routes, CLI flags, config keys): recommend generating the reference with `hewtd reference` (or linking it) from the code rather than writing the entries out, so it cannot go stale.
 
 ## 2. Draft
 

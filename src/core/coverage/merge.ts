@@ -130,6 +130,9 @@ export function merge_decisions(decisions: Decision[], options: MergeOptions = {
 
 /** Fewer entries than this are prose; from here a generated reference stays right when the code changes. */
 export const DECLARED_LIST_MIN = 3;
+/** The hint for a declared list; worded as in 3.9.0 so default output stays byte-identical (#123 no-regression). */
+export const build_generate_hint = (file: string, count: number, what: string): string =>
+  `${file} declares ${count} ${what}: generate the reference from the code (or point the doc at it) instead of writing them out, so it cannot go stale`;
 const LISTS: Array<{ kind: DeclaredList['kind']; pattern: RegExp; what: string; unique_names?: boolean }> = [
   { kind: 'routes', pattern: /(?:\b(?:app|router|server)\.(?:get|post|put|patch|delete)\s*\(\s*['"`]\/|@(?:app|router)\.(?:route|get|post|put|delete)\(|@(?:Get|Post|Put|Delete|Patch)\()/g, what: 'routes' },
   { kind: 'schedules', pattern: /['"`]\s*[\d*/,-]+\s+[\d*/,-]+\s+[\d*?/,-]+\s+[\d*A-Za-z/,-]+\s+[\d*?A-Za-z/,-]+\s*['"`]/g, what: 'schedules' },
@@ -196,7 +199,7 @@ export function detect_declared_lists(files: Map<string, string>, facets?: strin
         return !!regex && lines.some((line, i) => near(i + 1) && test_facet(regex, line));
       });
       if (covers && !covers.length) continue;
-      found.push({ kind: list.kind, file, count, suggestion: `${file} declares ${count} ${list.what}: generate the reference from the code (or point the doc at it) instead of writing them out, so it cannot go stale`, ...(covers && { covers }) });
+      found.push({ kind: list.kind, file, count, suggestion: build_generate_hint(file, count, list.what), ...(covers && { covers }) });
     }
   }
   return found.sort((a, b) => a.kind.localeCompare(b.kind) || a.file.localeCompare(b.file));

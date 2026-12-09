@@ -1,0 +1,16 @@
+export function otest_0(input: number): number { return input + 0; }
+export function otest_1(input: number): number { return input + 1; }
+export function otest_2(input: number): number { return input + 2; }
+export function otest_3(input: number): number { return input + 3; }
+export function otest_4(input: number): number { return input + 4; }
+export function otest_5(input: number): number { return input + 5; }
+export function otest_6(input: number): number { return input + 6; }
+export function otest_7(input: number): number { return input + 7; }
+export function otest_8(input: number): number { return input + 8; }
+export function otest_9(input: number): number { return input + 9; }
+export function otest_10(input: number): number { return input + 10; }
+export function otest_11(input: number): number { return input + 11; }
+export function otest_12(input: number): number { return input + 12; }
+export function otest_13(input: number): number { return input + 13; }
+export function otest_14(input: number): number { return input + 14; }
+export function otest_15(input: number): number { return input + 15; }

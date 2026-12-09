@@ -212,5 +212,16 @@
     ],
     "hook_block": "The pre-commit block adds `hewtd guard --staged --hook` (#131). `hewtd hooks install` or `upgrade-check --fix` upgrades the block in place; a block you edited is left alone.",
     "template_changes": null
+  },
+  "3.10.0": {
+    "summary": "Opt-in module coverage (#127) and the new command hewtd reference (#123). New optional config coverage.modules, unset by default; with it unset and no reference docs, output is the same as 3.9.0.",
+    "config_keys": [],
+    "changed_defaults": [],
+    "behaviour_changes": [
+      {"issue": 127, "note": "hewtd coverage: opt-in coverage.modules ({ include: globs, exclude: globs, min_lines: 15 }; unset or invalid is off, not written by --fix). With it set, source files that declare no other surface are graded in a Modules row; hewtd audit adds a code_coverage_module row when targets.code_coverage is set too. Unset changes nothing.", "patterns": ["\\bcoverage\\b"]},
+      {"issue": 123, "note": "New hewtd reference [--check] writes generated reference docs (generated_by: hewtd-reference) from the coverage detectors, names and file:line only. hewtd coverage counts them as named only, never explained.", "patterns": ["\\bcoverage\\b", "\\breference\\b"]}
+    ],
+    "hook_block": null,
+    "template_changes": null
   }
 }

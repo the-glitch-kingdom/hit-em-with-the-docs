@@ -7,6 +7,8 @@
  * internals (auth, permission checks and bypasses, vulnerability details, IAM, firewall and network rules) are
  * not drafted at all: they are listed for a human. Findings carry file:line and a length, never the value.
  */
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { resolve, relative } from 'node:path';
 import type { SecretsConfig } from '../../utils/config.js';
 import { scan_text } from '../reconcile/secrets.js';
 
@@ -88,19 +90,42 @@ const VALUE_RULES: ValueRule[] = [
 const mask = (length: number): string => `[${length} chars]`;
 const find_line = (text: string, index: number): number => text.slice(0, index).split('\n').length;
 
-function find_value_findings(text: string, where: string, credential_only: boolean): GateFinding[] {
+/** #129: doc and draft text only. `repo_root` unknown means only the `dir/file.ext:N` form passes. */
+export interface CitationOptions { citations?: { repo_root?: string | undefined } }
+const SOURCE_EXTENSION = /\.(?:py|ts|tsx|js|jsx|mjs|cjs|go|java|kt|rb|rs|php|cs|c|h|cpp|sh|yml|yaml|md|sql|toml|json)$/i;
+const CITATION_DIR = /^(?:\.{1,2}|\.?[\w-]+)$/;
+/** A `path/file.ext:N` citation, not a host and port: a slash form needs a source-file name under plain folders, a bare name needs the exact file at the repo root; an existing file bounds N by its line count. */
+function is_file_citation(match: RegExpMatchArray, repo_root: string | undefined): boolean {
+  const text = match.input!;
+  const colon = match.index! + match[0].lastIndexOf(':');
+  let start = match.index!;
+  while (start > 0 && /[\w./-]/.test(text[start - 1]!)) start--;
+  if (start > 0 && text[start - 1] === '@') return false;
+  const path_text = text.slice(start, colon);
+  const segments = path_text.replace(/^\//, '').split('/');
+  const name = segments.pop()!;
+  if (!SOURCE_EXTENSION.test(name) || !/^[\w.-]+$/.test(name) || !segments.every((segment) => CITATION_DIR.test(segment))) return false;
+  const number = Number(match[0].slice(match[0].lastIndexOf(':') + 1));
+  const abs_path = repo_root ? resolve(repo_root, path_text.replace(/^\//, '')) : undefined;
+  const exists = !!abs_path && !relative(repo_root!, abs_path).startsWith('..') && existsSync(abs_path) && statSync(abs_path).isFile();
+  if (!exists) return segments.length > 0;
+  const lines = readFileSync(abs_path!, 'utf-8').split('\n');
+  return number <= lines.length - (lines[lines.length - 1] === '' ? 1 : 0);
+}
+
+function find_value_findings(text: string, where: string, credential_only: boolean, options: CitationOptions = {}): GateFinding[] {
   const found: GateFinding[] = [];
   for (const { rule, pattern, credential, keep } of VALUE_RULES) {
     if (credential_only && !credential) continue;
-    for (const match of text.matchAll(pattern)) if (!keep || keep(match)) found.push({ rule, file: where, line: find_line(text, match.index!), masked: mask(match[0].length) });
+    for (const match of text.matchAll(pattern)) if ((!keep || keep(match)) && !(rule === 'host-port' && options.citations && is_file_citation(match, options.citations.repo_root))) found.push({ rule, file: where, line: find_line(text, match.index!), masked: mask(match[0].length) });
   }
   return found;
 }
 
 /** Everything the gate refuses in text that is about to be written: the secrets scan plus every value rule. */
-export function check_security_gate(text: string, where: string, secrets_config: SecretsConfig): GateFinding[] {
+export function check_security_gate(text: string, where: string, secrets_config: SecretsConfig, options: CitationOptions = {}): GateFinding[] {
   const secrets = scan_text(text, where, secrets_config).filter((finding) => finding.kind === 'secret').map((finding) => ({ rule: finding.rule, file: where, line: finding.line, masked: mask(finding.length) }));
-  return [...secrets, ...find_value_findings(text, where, false)].sort((a, b) => a.line - b.line || a.rule.localeCompare(b.rule));
+  return [...secrets, ...find_value_findings(text, where, false, options)].sort((a, b) => a.line - b.line || a.rule.localeCompare(b.rule));
 }
 
 /**

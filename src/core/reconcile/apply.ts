@@ -329,10 +329,10 @@ async function build_overview_doc(entry: ReviewEntry, docs_root: string, ledger:
 }
 
 /** create (#113): a new doc from a coverage-miss draft; the path must be a free .md path inside the docs root. The security gate re-runs here because the draft may have been edited. */
-function build_created_doc(entry: ReviewEntry, docs_root: string, secrets_config: Awaited<ReturnType<typeof load_plugin_config>>['reconcile']['secrets']): string {
+function build_created_doc(entry: ReviewEntry, docs_root: string, repo_root: string, secrets_config: Awaited<ReturnType<typeof load_plugin_config>>['reconcile']['secrets']): string {
   const inside = !relative(docs_root, join(docs_root, entry.path)).startsWith('..');
   if (!entry.path.endsWith('.md') || !inside || !entry.draft?.trim()) throw new Error('create needs a .md path inside the docs root and a draft');
-  const found = check_security_gate(entry.draft, entry.path, secrets_config)[0];
+  const found = check_security_gate(entry.draft, entry.path, secrets_config, { citations: { repo_root } })[0];
   if (found) throw new Error(`security gate: ${entry.path}:${found.line} (${found.rule}, ${found.masked})`);
   const { last_verified: _ignored, ...frontmatter } = entry.frontmatter ?? {};
   const own = parse_frontmatter<Record<string, unknown>>(entry.draft).data;
@@ -450,7 +450,7 @@ export async function apply_reviews(options: {
           merged_ids.add(entry.id ?? entry.path);
         } else if (entry.verdict === 'create') {
           await mkdir(dirname(abs_path), { recursive: true });
-          await writeFile(abs_path, build_created_doc(entry, docs_root, secrets_config), 'utf-8');
+          await writeFile(abs_path, build_created_doc(entry, docs_root, repo_root, secrets_config), 'utf-8');
           touched.add(abs_path);
         } else if (entry.verdict === 'overview') {
           await writeFile(abs_path, await build_overview_doc(entry, docs_root, ledger), 'utf-8');

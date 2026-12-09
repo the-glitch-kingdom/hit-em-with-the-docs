@@ -105,6 +105,13 @@ knowledge-base doc is never an extend target (a fact that already states it stil
   (an equality, equals, compare, verify, an `in` test, an is/has/can predicate, a guard); crypto API calls count alone. A topic word alone (login, token, an `auth` folder) keeps it drafted, marked
   "security-adjacent: judge carefully".
 
+## Unnamed surfaces
+
+A surface whose name the detector cannot give (a crontab line that runs a one-letter command, a route whose path holds a
+value) has no name a doc could contain, so it is never graded. It is reported as `N surface(s) unnamed` with its kind and
+`file:line` only (never the name text), is outside the coverage ratio, and sits under the new `unnamed` key of
+`--json` (`{ total, by_kind, entries: [{ kind, file, line }] }`). A surface whose file path holds a value stays held, as before.
+
 ## Ignore list
 
 `coverage.ignore` in `.claude/hit-em-with-the-docs.json`: surfaces held on purpose. Each entry is a path prefix

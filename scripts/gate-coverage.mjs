@@ -4,7 +4,7 @@
  * to a temp git repo, runs the BUILT CLI, and scores every case in expected.json: the surface's grade (absent, named,
  * explained), the engine outcome and target doc, a draft that states only facts true at their file:line (or waits for
  * the judge on the surface's own line), the ignore list (held), generated files (ignored), declared lists (generate the
- * reference), and no value that must never be written. Exit 1 on any wrong grade or outcome, a leaked value, or an
+ * reference), and no value that must never be written. (grade "unnamed": a placeholder-named surface, listed under `unnamed` by kind and file:line only). Exit 1 on any wrong grade or outcome, a leaked value, or an
  * unstated fact. Usage: node scripts/gate-coverage.mjs [--expected <file>]   (run `npm run build` first)
  */
 import { execFileSync, spawnSync } from 'child_process';
@@ -78,6 +78,16 @@ try {
   const rows = [];
   for (const spec of expected.cases) {
     const problems = [];
+    if (spec.grade === 'unnamed') {
+      // a placeholder-named surface (#126): reported by kind and file:line only, outside the ratio, never graded or drafted
+      const entry = (out.unnamed?.entries ?? []).find((found) => found.kind === spec.kind && found.file === spec.file && found.line === spec.line);
+      if (!entry) problems.push(`not listed under unnamed at ${spec.file}:${spec.line}`);
+      else if (Object.keys(entry).sort().join() !== 'file,kind,line') problems.push('an unnamed entry carries more than kind, file and line');
+      if (out.surfaces.some((found) => found.kind === spec.kind && found.file === spec.file && found.line === spec.line)) problems.push('graded as a surface');
+      if (out.coverage.proposals.some((found) => found.sources.some((source) => source.file === spec.file && source.line === spec.line))) problems.push('it reached the engine');
+      rows.push({ id: spec.id, problems });
+      continue;
+    }
     const surface = out.surfaces.find((found) => found.kind === spec.kind && found.name === spec.name && found.file === spec.file);
     if (spec.grade === 'undetected') {
       // a string literal is not a limit: it is not listed at all, so there is nothing to state or leak

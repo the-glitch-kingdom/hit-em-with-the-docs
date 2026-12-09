@@ -84,6 +84,8 @@ Rules: draft metadata from the doc's own text and the code it cites only. Do not
 
 Related repos: each project keeps its docs in its own `.documentation`. When a triage entry says `details owned by <name>: summarize and cross-link`, or the doc duplicates details a related repo owns, propose a `patch` that keeps a short summary and adds a link to the owning repo's doc (read that repo's `.documentation` to pick the target). Related repos are read-only: never propose integrating, moving or copying a sibling doc, and never edit anything outside this project.
 
+A doc with `generated: true` is never written to (3.9.0): `verify`, `fields`, `phrases` and `unverifiable` only record the review in the ledger, and any patch, rewrite, merge or create verdict on it errors ("regenerate it"), so propose regenerating the doc instead. A `file.ext:N` citation (`backend/app/x.py:123`) is not a host and port when the path has a `/` or the file exists.
+
 Leave `- [ ] accept` unticked. The user ticks it, or you tick it after they say yes.
 
 ### Serial mode

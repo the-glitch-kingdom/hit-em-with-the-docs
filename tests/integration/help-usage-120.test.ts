@@ -31,4 +31,33 @@ describe('--help carries the usage guide (#120)', () => {
     for (const term of ['--write-review', '/hit-em-with-the-docs:reconcile', 'hewtd reconcile --apply', '--include-blind', 'needs_human', 'review-<batch>-gaps.md', 'review-<batch>-coverage.md', 'docs/reconcile.md', 'docs/gaps-format.md'])
       expect(text, term).toContain(term);
   });
+
+  it('reconcile --help says what 3.9.0 changed (#122, #129)', () => {
+    const text = help('reconcile');
+    for (const term of ['generated: true', 'regenerate', 'file.ext:N', 'both input forms'])
+      expect(text, term).toContain(term);
+  });
+  it('guard --help names the staged checks, the config key and the exit codes (#131)', () => {
+    const text = help('guard');
+    for (const term of ['hewtd guard --staged', 'archive/', 'reconcile.require_guard', '--hook', 'exit 3', 'enforcement.block_doc_deletion', 'docs/enforcement.md'])
+      expect(text, term).toContain(term);
+  });
+  it('the 3.9.0 docs carry each change (#122-#133)', () => {
+    const root = resolve(__dirname, '../..');
+    const read = (file: string): string => readFileSync(join(root, file), 'utf8');
+    const expected: Record<string, string[]> = {
+      'CHANGELOG.md': ['## [3.9.0]', '#122', '#124', '#125', '#126', '#128', '#129', '#130', '#131', '#132', '#133', '#49'],
+      'docs/reconcile.md': ['generated: true', 'file.ext:N', 'regenerate it'],
+      'docs/gaps-format.md': ['question-set JSONL', 'both input forms', 'gate:gaps'],
+      'docs/enforcement.md': ['require_guard'],
+      'docs/write-time-guards.md': ['guard --staged', 'require_guard'],
+      'docs/upgrade-check.md': ['guard --staged'],
+      'docs/indexing.md': ['anchor', '#132'],
+      'commands/reconcile.md': ['generated: true', 'file.ext:N'],
+      'commands/help.md': ['guard --staged'],
+      'docs/LLM-GUIDE.md': ['guard --staged', 'unnamed'],
+      'README.md': ['**3.9.0**', 'guard --staged'],
+    };
+    for (const [file, terms] of Object.entries(expected)) for (const term of terms) expect(read(file), `${file}: ${term}`).toContain(term);
+  });
 });

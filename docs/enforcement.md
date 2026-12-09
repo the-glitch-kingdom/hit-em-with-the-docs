@@ -130,6 +130,7 @@ hewtd guard --staged [--hook]
 - It warns and exits 0 by default. `reconcile.require_guard: true` makes it block: exit 1, or exit 3 with
   `--hook`. The hook line is `hewtd guard --staged --hook || [ $? -ne 3 ] || exit 1`, so an older hewtd that
   has no `guard` command (it exits 1) never blocks a commit; only this command's own block does.
+- Config: `reconcile.require_guard` (default `false`) is the blocking switch, beside `reconcile.require_review`.
 - `enforcement.block_doc_deletion` and `enforcement.block_index_edits` set to `false` switch the matching
   check off. Each check runs only when a matching file is staged; the index render (a checkout of the staged
   docs tree into a scratch dir) only when an index is staged. An error inside the check warns and exits 0.

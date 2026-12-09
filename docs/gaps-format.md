@@ -50,6 +50,10 @@ Facets are untrusted regexes and matched case-insensitively. A facet that does n
 
 Located files over 512 KB are skipped, and the input file itself is never searched. See [reconcile.md](./reconcile.md) for the outcomes, merging, drafts and the security rules.
 
+## Both input forms reach the same targets (3.9.0, #130)
+
+`reconcile --gaps` takes this file or the eval's question-set JSONL (`{"id", "question", "facets", ...}` per line). A facet that is only a value (a credential, host, id, URL or env default) is withheld from every output and never matched, but it still counts in the total and ranks a doc that holds it, so a doc that has the visible facets and the withheld one is extended, not skipped. It never covers a miss by itself. The two forms were not checked against each other before 3.9.0; `npm run gate:gaps` now runs `scripts/gate-gaps-parity.mjs` over `tests/fixtures/gaps-parity-130` (16 misses in both input forms, floor 14/16, per-entry target equality). If a run disagrees with your eval, say which form you fed.
+
 ## Hand-written
 
 No search tool needed. Any of these work:

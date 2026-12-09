@@ -153,6 +153,16 @@ program
   .option('-p, --docs-path <path>', 'Documentation path', '.documentation')
   .option('--staged', 'Check the staged changes (required)', false)
   .option('--hook', 'Exit 3, not 1, when blocking, so the pre-commit block can tell it from an older hewtd that has no guard command', false)
+  .addHelpText('after', `
+Run it as:  hewtd guard --staged [--hook]   (the pre-commit block installed by hewtd hooks install)
+  flags      a staged deletion of a doc outside archive/ (a rename or move into archive/ passes), and
+             a staged generated INDEX.md or REGISTRY.md that differs from a fresh render of the staged tree
+  default    warns and exits 0; reconcile.require_guard: true blocks (exit 1, or exit 3 with --hook,
+             so an older hewtd that has no guard command, which exits 1, never blocks a commit)
+  off        enforcement.block_doc_deletion / enforcement.block_index_edits set to false
+  errors     an error inside the check warns and exits 0; it never breaks a commit
+
+Full guide: docs/enforcement.md`)
   .action(async (options) => {
     if (!options.staged) { logger.error('nothing to do: pass --staged'); process.exitCode = 1; return; }
     try {
@@ -1340,6 +1350,16 @@ Search gaps (--gaps <file>):
   Blind entries are drafted only with --include-blind (that spoils the blind set for measurement).
   A security check goes to needs_human (kind and file:line only); a facet that touches a value
   (credential, host, id, URL, option argument, env default) is withheld and only counted.
+
+Fed in both input forms, gaps.v1 and the question-set JSONL reach the same targets. A value-only facet is
+  withheld from output but still ranks a doc that holds it (3.9.0, #130).
+
+3.9.0 notes:
+  generated docs   --apply writes nothing into a doc with "generated: true" (verify, fields, phrases
+                   and unverifiable only record the review in the ledger); a patch, rewrite, merge,
+                   overview, pointer or create verdict on one errors: regenerate it instead (#122)
+  citations        a file.ext:N citation (backend/app/x.py:123) in doc or draft text is not a host and
+                   port when the path has a "/" or the file exists; db.internal:5432 stays blocked (#129)
 
 Full guides: docs/reconcile.md, docs/gaps-format.md`)
   .action(async (scope: string[], options, command: Command) => {

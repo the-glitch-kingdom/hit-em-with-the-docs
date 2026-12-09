@@ -54,8 +54,8 @@ async function find_stale_indexes(repo_root: string, docs_rel: string, staged_in
   try {
     const listed = run_git(repo_root, ['ls-files', '-z', '--cached', '--', docs_rel || '.']);
     if (listed.status !== 0) throw new Error(`git ls-files failed: ${listed.stderr.trim()}`);
-    const out = run_git(repo_root, ['checkout-index', `--prefix=${scratch}/`, '-z', '--stdin'], listed.stdout);
-    if (out.status !== 0) throw new Error(`git checkout-index failed: ${out.stderr.trim()}`);
+    const checkout = run_git(repo_root, ['checkout-index', `--prefix=${scratch}/`, '-z', '--stdin'], listed.stdout);
+    if (checkout.status !== 0) throw new Error(`git checkout-index failed: ${checkout.stderr.trim()}`);
     const docs_scratch = join(scratch, docs_rel);
     const read_index = (path: string): string | undefined => (existsSync(join(docs_scratch, path)) ? readFileSync(join(docs_scratch, path), 'utf8') : undefined);
     const staged = new Map(staged_indexes.map((path) => [path, read_index(path)]));

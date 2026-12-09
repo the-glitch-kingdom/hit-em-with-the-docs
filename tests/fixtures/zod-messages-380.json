@@ -1,0 +1,194 @@
+{
+ "full0": [
+  "title: Required",
+  "tier: Required",
+  "domains: Required",
+  "status: Required",
+  "last_updated: Required"
+ ],
+ "partial0": [],
+ "full1": [
+  "tier: Invalid enum value. Expected 'guide' | 'standard' | 'example' | 'reference' | 'admin' | 'plan' | 'fact' | 'incident-narrative' | 'incident-facts', received 'overview'"
+ ],
+ "partial1": [
+  "tier: Invalid enum value. Expected 'guide' | 'standard' | 'example' | 'reference' | 'admin' | 'plan' | 'fact' | 'incident-narrative' | 'incident-facts', received 'overview'"
+ ],
+ "full2": [
+  "title: Expected string, received number"
+ ],
+ "partial2": [
+  "title: Expected string, received number"
+ ],
+ "full3": [
+  "title: Title is required"
+ ],
+ "partial3": [
+  "title: Title is required"
+ ],
+ "full4": [
+  "domains: Expected array, received string"
+ ],
+ "partial4": [
+  "domains: Expected array, received string"
+ ],
+ "full5": [
+  "domains: At least one domain is required"
+ ],
+ "partial5": [
+  "domains: At least one domain is required"
+ ],
+ "full6": [
+  "domains.0: Expected string, received number"
+ ],
+ "partial6": [
+  "domains.0: Expected string, received number"
+ ],
+ "full7": [
+  "last_updated: Must be YYYY-MM-DD format"
+ ],
+ "partial7": [
+  "last_updated: Must be YYYY-MM-DD format"
+ ],
+ "full8": [
+  "version: Expected string, received number"
+ ],
+ "partial8": [
+  "version: Expected string, received number"
+ ],
+ "full9": [
+  "version: Must be semver format (X.Y.Z)"
+ ],
+ "partial9": [
+  "version: Must be semver format (X.Y.Z)"
+ ],
+ "full10": [
+  "tags: Expected array, received string"
+ ],
+ "partial10": [
+  "tags: Expected array, received string"
+ ],
+ "full11": [
+  "tags.0: Expected string, received number"
+ ],
+ "partial11": [
+  "tags.0: Expected string, received number"
+ ],
+ "full12": [
+  "title: Expected string, received null"
+ ],
+ "partial12": [
+  "title: Expected string, received null"
+ ],
+ "full13": [
+  "title: Expected string, received array"
+ ],
+ "partial13": [
+  "title: Expected string, received array"
+ ],
+ "full14": [
+  ": Expected object, received null"
+ ],
+ "partial14": [
+  ": Expected object, received null"
+ ],
+ "full15": [
+  ": Expected object, received string"
+ ],
+ "partial15": [
+  ": Expected object, received string"
+ ],
+ "full16": [
+  ": Expected object, received array"
+ ],
+ "partial16": [
+  ": Expected object, received array"
+ ],
+ "full17": [
+  "tier: Required"
+ ],
+ "partial17": [],
+ "full18": [
+  "load_priority: Number must be greater than or equal to 1"
+ ],
+ "partial18": [
+  "load_priority: Number must be greater than or equal to 1"
+ ],
+ "full19": [
+  "load_priority: Number must be less than or equal to 10"
+ ],
+ "partial19": [
+  "load_priority: Number must be less than or equal to 10"
+ ],
+ "full20": [
+  "load_priority: Expected number, received string"
+ ],
+ "partial20": [
+  "load_priority: Expected number, received string"
+ ],
+ "full21": [
+  "review_frequency: Invalid enum value. Expected 'weekly' | 'monthly' | 'quarterly' | 'annually', received 'daily'"
+ ],
+ "partial21": [
+  "review_frequency: Invalid enum value. Expected 'weekly' | 'monthly' | 'quarterly' | 'annually', received 'daily'"
+ ],
+ "full22": [
+  "implementation_status: Invalid enum value. Expected 'planned' | 'in_progress' | 'complete' | 'deprecated', received 'x'"
+ ],
+ "partial22": [
+  "implementation_status: Invalid enum value. Expected 'planned' | 'in_progress' | 'complete' | 'deprecated', received 'x'"
+ ],
+ "full23": [
+  "audience.0: Invalid enum value. Expected 'all' | 'developers' | 'devops' | 'admin', received 'nobody'"
+ ],
+ "partial23": [
+  "audience.0: Invalid enum value. Expected 'all' | 'developers' | 'devops' | 'admin', received 'nobody'"
+ ],
+ "full24": [
+  "last_verified: Expected string, received number"
+ ],
+ "partial24": [
+  "last_verified: Expected string, received number"
+ ],
+ "full25": [
+  "title: Expected string, received boolean"
+ ],
+ "partial25": [
+  "title: Expected string, received boolean"
+ ],
+ "domain0": [
+  "id: Required",
+  "name: Required",
+  "description: Required",
+  "keywords: Required",
+  "loadPriority: Required",
+  "category: Required"
+ ],
+ "domain1": [
+  "id: domain id must be kebab-case",
+  "name: String must contain at least 1 character(s)",
+  "description: String must contain at least 1 character(s)",
+  "keywords: at least one keyword is required",
+  "loadPriority: Number must be greater than or equal to 1",
+  "category: Invalid enum value. Expected 'core' | 'development' | 'features' | 'advanced', received 'x'"
+ ],
+ "domain2": [
+  "loadPriority: Expected integer, received float",
+  "category: Invalid enum value. Expected 'core' | 'development' | 'features' | 'advanced', received 'x'"
+ ],
+ "domain3": [
+  "keywords.0: String must contain at least 1 character(s)",
+  "loadPriority: Number must be less than or equal to 10",
+  "category: Invalid enum value. Expected 'core' | 'development' | 'features' | 'advanced', received 'guide'"
+ ],
+ "domain4": [
+  "id: Expected string, received number",
+  "name: Expected string, received number",
+  "description: Expected string, received number",
+  "keywords: Expected array, received string",
+  "loadPriority: Expected number, received string",
+  "category: Expected 'core' | 'development' | 'features' | 'advanced', received number"
+ ],
+ "domain5": [
+  ": Expected object, received null"
+ ]
+}

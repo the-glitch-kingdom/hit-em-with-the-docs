@@ -11,6 +11,7 @@ import { readFileSync } from 'fs';
 import { mkdir, readFile, writeFile } from 'fs/promises';
 import { dirname, join, relative, resolve, isAbsolute, sep } from 'path';
 import { z } from 'zod';
+import './zod-messages.js';
 
 /** zod 4 `.default()` skips parsing; `.prefault()` parses this through the schema, so nested defaults fill in as in zod 3. `never`: the input type is the output type once `.catch()` is in the chain. */
 const EMPTY_INPUT = {} as never;

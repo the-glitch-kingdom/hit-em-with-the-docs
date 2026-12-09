@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'child_process';
+import { readFileSync } from 'fs';
 import { join, resolve } from 'path';
 
 // The terminal --help says how to use coverage and reconcile --gaps, not just what each flag is (#120). Built CLI.
@@ -11,6 +12,19 @@ describe('--help carries the usage guide (#120)', () => {
     const text = help('coverage');
     for (const term of ['hewtd coverage --write-review', '/hit-em-with-the-docs:coverage', 'hewtd reconcile --apply', '"verdict": null', 'needs_human', 'security_adjacent', 'withheld_facets', 'for_judge', 'coverage.ignore', 'targets.code_coverage', 'docs/coverage.md'])
       expect(text, term).toContain(term);
+  });
+  it('coverage --help says what is skipped and how names match (#128)', () => {
+    const text = help('coverage');
+    for (const term of ['What is skipped and how names match', 'generated: true', 'generated code files', 'backticks', 'ci-job', 'cli-command', 'ci-workflow', 'route prefix', 'docstring', 'unnamed'])
+      expect(text, term).toContain(term);
+  });
+  it('docs/coverage.md and commands/coverage.md carry the same section (#128)', () => {
+    const root = resolve(__dirname, '../..');
+    const doc = readFileSync(join(root, 'docs/coverage.md'), 'utf8');
+    expect(doc).toMatch(/^## What is skipped and how names match$/m);
+    for (const term of ['generated: true', 'backticks', 'GENERIC_KINDS', 'include_router', 'app.use', 'docstring', '## Unnamed surfaces']) expect(doc, term).toContain(term);
+    const command = readFileSync(join(root, 'commands/coverage.md'), 'utf8');
+    for (const term of ['What is skipped and how names match', 'docs/coverage.md']) expect(command, term).toContain(term);
   });
   it('reconcile --help names the review and the gaps flow', () => {
     const text = help('reconcile');

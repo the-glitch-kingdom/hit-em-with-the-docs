@@ -18,6 +18,8 @@ hewtd coverage
 
 Per surface kind and code area: `absent` (no doc names it), `named` (a doc names it but says nothing about what it does or holds), `explained` (a doc that cites its source says what it does or states its value). Named is not covered. Surfaces held by `coverage.ignore` in `.claude/hit-em-with-the-docs.json` (a path prefix or glob, or a surface `name`, each with an optional `reason`) are counted apart, never as misses. Report the table to the user in a few lines.
 
+Before you call a surface a miss, check **What is skipped and how names match** in `docs/coverage.md`: docs with `generated: true` and generated code files are skipped; a single-word CI job, CI workflow or CLI command name counts only in backticks; a route is named by its local path, its router prefix plus path, or the method plus the full path; a route in a docstring or comment is not a surface; unnamed surfaces are listed apart. Often the fix is to write the name the way the matcher reads it, not a new doc.
+
 A kind listed under "generate the reference first" is a list the code declares (schedules, alert rules, routes, CLI flags, config keys): recommend generating or linking the reference from the code rather than writing the entries out, so it cannot go stale.
 
 ## 2. Draft

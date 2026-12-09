@@ -1243,6 +1243,16 @@ Config (.claude/hit-em-with-the-docs.json):
   coverage.ignore        path prefixes, globs or { "name", "reason" } held on purpose
   targets.code_coverage  opt-in advisory row in hewtd audit ({ "min", "reason" })
 
+What is skipped and how names match (details: docs/coverage.md, "What is skipped and how names match"):
+  skipped            docs with "generated: true" never count; generated code files (first lines say
+                     @generated, do not edit, auto-generated) are not scanned; a route in a docstring
+                     or comment is not a surface
+  backticks          a single-word ci-job, ci-workflow or cli-command name (build, gate, full) counts
+                     in a doc only inside backticks
+  route prefix       a route is named by its local path, by its router prefix + path, or by the
+                     method + full path (FastAPI APIRouter/include_router, Express app.use)
+  unnamed            a surface whose name held a value is listed by kind and file:line, never graded
+
 Never overwrites a doc and never edits the knowledge base. Full guide: docs/coverage.md`)
   .action(async (options) => {
     try {

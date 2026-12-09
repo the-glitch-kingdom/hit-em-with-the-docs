@@ -12,6 +12,9 @@ import { mkdir, readFile, writeFile } from 'fs/promises';
 import { dirname, join, relative, resolve, isAbsolute, sep } from 'path';
 import { z } from 'zod';
 
+/** zod 4 `.default()` skips parsing; `.prefault()` parses this through the schema, so nested defaults fill in as in zod 3. `never`: the input type is the output type once `.catch()` is in the chain. */
+const EMPTY_INPUT = {} as never;
+
 export const DEFAULT_DOCS_ROOT = '.documentation';
 export const DEFAULT_VAULT_ROOT = '.documentation/knowledge-base/';
 export const DEFAULT_PLAYBOOK_GLOBS = ['.documentation/**/*.md'];
@@ -76,7 +79,7 @@ const vault_config_schema = z
     playbook_paths: z.array(z.string()).default(DEFAULT_PLAYBOOK_GLOBS),
     audit_window_days: z.number().int().positive().default(DEFAULT_AUDIT_WINDOW_DAYS),
   })
-  .default({});
+  .prefault(EMPTY_INPUT);
 
 export const DEFAULT_ARCHIVE_CANDIDATE_DAYS = 365;
 
@@ -97,7 +100,7 @@ const archive_config_schema = z
     require_orphaned: z.boolean().default(true),
     auto: z.boolean().default(false),
   })
-  .default({});
+  .prefault(EMPTY_INPUT);
 
 /**
  * Lifecycle enforcement (2.8.0). Governs the PreToolUse guard, which is what
@@ -110,7 +113,7 @@ const enforcement_config_schema = z
     block_index_edits: z.boolean().default(true),
     block_doc_deletion: z.boolean().default(true),
   })
-  .default({});
+  .prefault(EMPTY_INPUT);
 
 /**
  * A project-declared `status` value. Lowercase word characters plus `-`/`_`,
@@ -169,7 +172,7 @@ const retrieval_config_schema = z
     near_duplicate_min_chars: 300,
     disabled: [],
   })
-  .default({});
+  .prefault(EMPTY_INPUT);
 
 /**
  * Overview-doc cluster thresholds (#51). Lenient like `retrieval`: any invalid
@@ -183,7 +186,7 @@ const overview_config_schema = z
     disabled: z.array(z.string()).catch([]),
   })
   .catch({ min_cluster_size: 5, min_link_coverage: 0.6, backlinks: true, disabled: [] })
-  .default({});
+  .prefault(EMPTY_INPUT);
 
 export const DEFAULT_RECONCILE_KEEP_IN_PLACE = [
   'README.md', 'SECURITY.md', 'LICENSE.md', 'CONTRIBUTING.md', 'CHANGELOG.md', '.github/**', '.claude/**',
@@ -226,7 +229,7 @@ const secrets_config_schema = z
     rotated: lenient_rotated.optional(),
   })
   .catch({ allow: [] as SecretAllow[], disabled_rules: [] as string[] })
-  .default({});
+  .prefault(EMPTY_INPUT);
 
 /** One cold generation (#97): a whole docs tree kept read-only and dated. Never printed values: findings are `path:line`. */
 export const cold_generation_schema = z.object({
@@ -270,7 +273,7 @@ const reconcile_config_schema = z
     gaps: z
       .object({ max_phrases_per_doc: z.number().int().positive().catch(5) })
       .catch({ max_phrases_per_doc: 5 })
-      .default({}),
+      .prefault(EMPTY_INPUT),
     team: z
       .object({
         min_docs: z.number().int().positive().catch(12),
@@ -279,7 +282,7 @@ const reconcile_config_schema = z
         docs_per_agent: z.number().int().positive().catch(8),
       })
       .catch({ min_docs: 12, min_bytes: 250000, max_agents: 4, docs_per_agent: 8 })
-      .default({}),
+      .prefault(EMPTY_INPUT),
   })
   .catch({
     keep_in_place: DEFAULT_RECONCILE_KEEP_IN_PLACE,
@@ -293,13 +296,13 @@ const reconcile_config_schema = z
     gaps: { max_phrases_per_doc: 5 },
     team: { min_docs: 12, min_bytes: 250000, max_agents: 4, docs_per_agent: 8 },
   })
-  .default({});
+  .prefault(EMPTY_INPUT);
 
 /** Integrate (#61). Lenient: an invalid cap falls back to 10; 0 turns `sources` recording off. */
 const integrate_config_schema = z
   .object({ sources_max: z.number().int().nonnegative().catch(10) })
   .catch({ sources_max: 10 })
-  .default({});
+  .prefault(EMPTY_INPUT);
 
 /**
  * Docs targets (#109): what a healthy tree looks like. Advisory: `hewtd audit` reports them, never fails on them.
@@ -337,7 +340,7 @@ const targets_object_schema = z
     /** Opt-in, advisory (#117): share of declared code surfaces (per kind) a doc explains. Absent = no audit row. */
     code_coverage: z.object({ min: z.number().min(0).max(1).catch(0.8), reason: z.string().catch('declared code surfaces are explained in a doc') }).optional().catch(undefined),
   });
-const targets_config_schema = targets_object_schema.catch(() => targets_object_schema.parse({})).default({});
+const targets_config_schema = targets_object_schema.catch(() => targets_object_schema.parse({})).prefault(EMPTY_INPUT);
 export type TargetsConfig = z.infer<typeof targets_config_schema>;
 
 /** Coverage (#117): `ignore` holds surfaces on purpose (a path prefix or glob, or a surface name), each with an optional reason. Lenient: a bad entry is dropped. */
@@ -349,7 +352,7 @@ export type CoverageIgnore = { path?: string; name?: string; reason?: string };
 const coverage_config_schema = z
   .object({ ignore: z.array(z.unknown()).transform((items) => items.flatMap((item) => { const parsed = ignore_entry_schema.safeParse(item); return parsed.success ? [parsed.data as CoverageIgnore] : []; })).catch([] as CoverageIgnore[]) })
   .catch({ ignore: [] as CoverageIgnore[] })
-  .default({});
+  .prefault(EMPTY_INPUT);
 
 export const plugin_config_schema = z
   .object({
@@ -382,7 +385,7 @@ export const plugin_config_schema = z
     /** Reports directory, relative to the repo root. Unset = `<docs root>/reports`. */
     reports_dir: z.string().min(1).optional().catch(undefined),
   })
-  .passthrough();
+  .loose();
 
 export type VaultConfig = z.infer<typeof vault_config_schema>;
 export type EnforcementConfig = z.infer<typeof enforcement_config_schema>;

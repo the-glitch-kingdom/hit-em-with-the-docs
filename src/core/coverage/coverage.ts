@@ -58,7 +58,7 @@ export async function list_graded_surfaces(options: { repo_root: string; docs_ro
     else if (surface.placeholder) unnamed.push({ kind: surface.kind, file: surface.file, line: surface.line });
     else kept.push(surface);
   }
-  return { graded: grade_surfaces(kept, await load_doc_texts(docs_root)), held, unnamed };
+  return { graded: grade_surfaces(kept, await load_doc_texts(docs_root, { with_reference: true })), held, unnamed };
 }
 
 /** One miss per surface: the facet is its escaped name, and for a constant with a stateable value, the line `NAME = value`. */
@@ -68,7 +68,7 @@ export async function list_graded_modules(options: { repo_root: string; docs_roo
   if (!config.coverage.modules) return undefined;
   const ignore = config.coverage.ignore.flatMap((entry) => (entry.path ? [entry.path] : []));
   const { files, withheld } = await detect_modules({ repo_root, docs_root, cold_root: config.reconcile.cold_root, modules: config.coverage.modules, ignore });
-  return { graded: grade_modules(files, await load_doc_texts(docs_root)), held: withheld };
+  return { graded: grade_modules(files, await load_doc_texts(docs_root, { with_reference: true })), held: withheld };
 }
 
 function build_miss(surface: GradedSurface): { gap: FacetGap; facet: string } {

@@ -129,6 +129,7 @@ export function grade_surfaces(surfaces: Surface[], docs: DocText[]): GradedSurf
     const named = prepared.filter((item) => forms.some((form) => item.lower.includes(form) && find_form(item.lower, form, route) >= 0));
     const named_in = named.map((item) => item.doc.path);
     const explainer = named.find((item) => {
+      if (item.doc.reference) return false;
       const sentences = list_sentences(item, forms, route);
       if (surface.value !== undefined && sentences.some(({ rest }) => states_value(rest, surface.value!))) return true;
       if (!cites(item.doc, surface)) return false;
@@ -174,7 +175,7 @@ export function grade_modules(files: string[], docs: DocText[]): GradedModule[] 
     const cites_file = (doc: DocText): boolean => doc.sources.includes(file) || doc.text.includes(file);
     const cites_folder = (doc: DocText): boolean => doc.sources.some((source) => file.startsWith(source.replace(/\/?$/, '/')));
     const named = prepared.filter((item) => cites_file(item.doc) || cites_folder(item.doc) || forms.some((form) => find_form(item.lower, form, false) >= 0));
-    const explainer = named.find((item) => cites_file(item.doc) && (list_sentences(item, forms, false).some(({ rest, list }) => !list && states_purpose(rest, new Set())) || has_named_section(item, forms, false)));
+    const explainer = named.find((item) => !item.doc.reference && cites_file(item.doc) && (list_sentences(item, forms, false).some(({ rest, list }) => !list && states_purpose(rest, new Set())) || has_named_section(item, forms, false)));
     return { file, grade: explainer ? 'explained' : named.length ? 'named' : 'absent', named_in: named.map((item) => item.doc.path), ...(explainer && { explained_by: explainer.doc.path }) };
   });
 }

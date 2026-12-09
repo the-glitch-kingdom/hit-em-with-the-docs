@@ -80,7 +80,7 @@ function is_path_list(body: string): boolean {
 
 /** A `sources` entry that says which lines it cites; absent `lines` means the whole file. */
 export interface SourceRef { path: string; lines?: [number, number][] }
-export interface DocText { path: string; text: string; sources: string[]; /** Only for entries that carry line granularity. */ source_refs?: SourceRef[] }
+export interface DocText { path: string; text: string; sources: string[]; /** A hewtd reference doc (#123): it names surfaces, never explains them. */ reference?: true; /** Only for entries that carry line granularity. */ source_refs?: SourceRef[] }
 
 const STOP_TERMS = new Set('a an and are as at be by can do does for from how i if in is it its of on or so that the their there these this to was what when where which who why will with work works used use uses using value values code file files data system service function method class'.split(' '));
 /** Distinctive words of a text: identifiers split, lower-cased, stop and generic words dropped, a plural `s` folded. */
@@ -154,13 +154,15 @@ export interface Decision {
   ids: string[];
 }
 
-export async function load_doc_texts(docs_root: string): Promise<DocText[]> {
+/** `with_reference` keeps hewtd reference docs, flagged, for grading only (#123); drafting and extending never see them. */
+export async function load_doc_texts(docs_root: string, options: { with_reference?: boolean } = {}): Promise<DocText[]> {
   const docs: DocText[] = [];
   if (!existsSync(docs_root)) return docs; // a repo with no docs yet: every surface is absent
   for (const abs_path of await list_markdown_files(docs_root)) {
     const text = await readFile(abs_path, 'utf-8');
     const { data } = parse_frontmatter<Record<string, unknown>>(text);
-    if (data.generated === true) continue;
+    const reference = data.generated === true && data.generated_by === 'hewtd-reference';
+    if (data.generated === true && !(reference && options.with_reference)) continue;
     const listed = Array.isArray(data.sources) ? data.sources : [];
     const sources = listed.map((entry) => (typeof entry === 'string' ? entry : (entry as { path?: unknown } | null)?.path)).filter((path_text): path_text is string => typeof path_text === 'string');
     const source_refs = listed.flatMap((entry): SourceRef[] => {
@@ -169,7 +171,7 @@ export async function load_doc_texts(docs_root: string): Promise<DocText[]> {
       const ranges = (Array.isArray(lines) ? lines : [lines]).map((item) => /^(\d+)(?:\s*-\s*(\d+))?$/.exec(String(item).trim())).filter((found): found is RegExpExecArray => !!found).map((found): [number, number] => [Number(found[1]), Number(found[2] ?? found[1])]);
       return ranges.length ? [{ path: path_text, lines: ranges }] : [];
     });
-    docs.push({ path: relative(docs_root, abs_path).split('\\').join('/'), text, sources, ...(source_refs.length && { source_refs }) });
+    docs.push({ path: relative(docs_root, abs_path).split('\\').join('/'), text, sources, ...(reference && { reference: true as const }), ...(source_refs.length && { source_refs }) });
   }
   return docs.sort((a, b) => a.path.localeCompare(b.path));
 }

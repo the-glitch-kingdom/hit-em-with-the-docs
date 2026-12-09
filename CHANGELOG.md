@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [3.10.0] — Unreleased
+## [3.10.0] — 2026-12-09
 
 Two opt-in coverage features after 3.9.0. One new optional config key, `coverage.modules` (default unset), and one new command, `hewtd reference`. With `coverage.modules` unset and no reference docs present, every existing output is byte-identical to 3.9.0. The #120 invariants hold: values are never stated, nothing 3.9.0 withholds becomes visible, and no security check it holds is released.
 

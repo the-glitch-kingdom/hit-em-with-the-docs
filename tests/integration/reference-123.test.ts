@@ -83,6 +83,16 @@ describe('hewtd reference writes one generated doc per list (#123)', () => {
   });
 });
 
+describe('audit adds no issue for reference docs (no-regression, #123)', () => {
+  it('reports nothing on a reference doc', () => {
+    const issues = (): Array<{ file: string; rule: string }> => JSON.parse(hewtd(['audit', '--json']).stdout).issues;
+    const before = issues().length;
+    hewtd(['reference']);
+    expect(issues().filter((issue) => issue.file.startsWith('reference/'))).toEqual([]);
+    expect(issues().filter((issue) => issue.rule !== 'DOCS_UNREVIEWED' && !issue.file.startsWith('reference/')).length).toBeLessThanOrEqual(before);
+  });
+});
+
 describe('--check (#123)', () => {
   it('exits 1 when missing, 0 when current, 1 after a source change, and ignores review fields', () => {
     expect(hewtd(['reference', '--check']).status).toBe(1);

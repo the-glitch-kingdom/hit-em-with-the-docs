@@ -287,6 +287,8 @@ async function check_file(file_path: string, docs_root: string): Promise<AuditIs
   try {
     const content = await readFile(file_path, 'utf-8');
     const { data } = parse_frontmatter<PartialDocumentMetadata>(content);
+    // `hewtd reference` owns these docs and keeps them dateless (#123): a generated file, not hand-written metadata
+    if ((data as Record<string, unknown>).generated_by === 'hewtd-reference') return issues;
 
     // Check metadata presence
     const missing_required = get_missing_required_fields(data as Record<string, unknown>);

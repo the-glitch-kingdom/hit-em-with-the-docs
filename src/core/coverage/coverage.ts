@@ -101,7 +101,7 @@ export async function run_coverage(options: { repo_root: string; docs_root: stri
     const count = list_counts.get(key) ?? 0;
     const list = LIST_KIND[surface.kind];
     if (list && count >= DECLARED_LIST_MIN && surface.grade === 'absent') {
-      const entry = generate.get(key) ?? { kind: list.kind, file: surface.file, count, absent: 0, suggestion: build_generate_hint(surface.file, count, list.what, list.kind) };
+      const entry = generate.get(key) ?? { kind: list.kind, file: surface.file, count, absent: 0, suggestion: build_generate_hint(surface.file, count, list.what) };
       entry.absent++;
       generate.set(key, entry);
     } else drafted.push(surface);

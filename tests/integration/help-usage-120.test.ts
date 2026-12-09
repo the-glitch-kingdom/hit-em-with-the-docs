@@ -42,10 +42,6 @@ describe('--help carries the usage guide (#120)', () => {
     for (const term of ['hewtd reference --check', 'generated_by: hewtd-reference', 'reference/schedules.md', 'security gate', 'file:line', 'never overwritten', 'docs/reference-command.md'])
       expect(text, term).toContain(term);
   });
-  it('the coverage hint names the command', () => {
-    const merge = readFileSync(join(resolve(__dirname, '../..'), 'src/core/coverage/merge.ts'), 'utf8');
-    expect(merge).toContain('run `hewtd reference` to generate it');
-  });
   it('guard --help names the staged checks, the config key and the exit codes (#131)', () => {
     const text = help('guard');
     for (const term of ['hewtd guard --staged', 'archive/', 'reconcile.require_guard', '--hook', 'exit 3', 'enforcement.block_doc_deletion', 'docs/enforcement.md'])

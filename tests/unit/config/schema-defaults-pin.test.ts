@@ -16,7 +16,7 @@ describe('plugin config defaults are pinned', () => {
     expect(config.retrieval).toMatchObject({ purpose_min_words: 8, oversized_chars: 15000, oversized_headings: 12, near_duplicate: true, near_duplicate_min_chars: 300, disabled: [] });
     expect(config.overview).toEqual({ min_cluster_size: 5, min_link_coverage: 0.6, backlinks: true, disabled: [] });
     expect(config.reconcile).toMatchObject({
-      ledger_path: '.hewtd/reconcile.json', cold_root: '.documentation-cold', cold_scanner_allowlist: true, require_review: false,
+      ledger_path: '.hewtd/reconcile.json', cold_root: '.documentation-cold', cold_scanner_allowlist: true, require_review: false, require_guard: false,
       related_repos: [], secrets: { allow: [], disabled_rules: [] }, gaps: { max_phrases_per_doc: 5 },
       team: { min_docs: 12, min_bytes: 250000, max_agents: 4, docs_per_agent: 8 },
     });

@@ -146,6 +146,36 @@ program
     process.exit(result.success ? 0 : 1);
   });
 
+// Guard command: the lifecycle guard's staged checks, for the pre-commit hook (#131)
+program
+  .command('guard')
+  .description('Lifecycle guard on what is staged: a doc deleted outside archive/, a generated INDEX/REGISTRY that is not a fresh render. Warns; exit 1 only with reconcile.require_guard')
+  .option('-p, --docs-path <path>', 'Documentation path', '.documentation')
+  .option('--staged', 'Check the staged changes (required)', false)
+  .option('--hook', 'Exit 3, not 1, when blocking, so the pre-commit block can tell it from an older hewtd that has no guard command', false)
+  .action(async (options) => {
+    if (!options.staged) { logger.error('nothing to do: pass --staged'); process.exitCode = 1; return; }
+    try {
+      const { load_plugin_config } = await import('../utils/config.js');
+      const { resolve_git_top: project_root_of } = await import('../core/reconcile/outside.js');
+      const { check_staged_guard } = await import('../core/enforce/staged.js');
+      const { DEFAULT_ENFORCEMENT } = await import('../core/enforce/guard.js');
+      const docs_root = resolve(process.cwd(), options.docsPath);
+      const repo_root = project_root_of(docs_root);
+      const config = await load_plugin_config(repo_root);
+      const policy = { blockIndexEdits: config.enforcement.block_index_edits ?? DEFAULT_ENFORCEMENT.blockIndexEdits, blockDocDeletion: config.enforcement.block_doc_deletion ?? DEFAULT_ENFORCEMENT.blockDocDeletion };
+      const found = await check_staged_guard(repo_root, docs_root, policy);
+      if (!found.deleted_docs.length && !found.stale_indexes.length) return;
+      const shown = (paths: string[]) => paths.slice(0, 10).join(', ') + (paths.length > 10 ? `, +${paths.length - 10} more` : '');
+      if (found.deleted_docs.length) logger.warn(`${found.deleted_docs.length} doc(s) deleted outside archive/: ${shown(found.deleted_docs)}. \`hewtd archive <file>\` retires a doc, reversibly.`);
+      if (found.stale_indexes.length) logger.warn(`${found.stale_indexes.length} generated index file(s) differ from a fresh render of the staged tree: ${shown(found.stale_indexes)}. Run \`hewtd index\` and stage the result; never hand-edit them.`);
+      if (config.reconcile.require_guard) {
+        logger.error('Blocked: reconcile.require_guard is true. Fix the above, or set it to false to only warn.');
+        process.exitCode = options.hook ? 3 : 1;
+      }
+    } catch (error) { logger.warn(`guard --staged skipped: ${(error as Error).message}`); } // never break a commit on our own failure
+  });
+
 // Index command
 program
   .command('index')

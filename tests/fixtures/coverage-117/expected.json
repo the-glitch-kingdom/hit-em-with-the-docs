@@ -135,6 +135,32 @@
    "draft": "judge"
   },
   {
+   "id": "route-after-docstring",
+   "kind": "http-route",
+   "name": "/admin/status",
+   "file": "app/helpers.py",
+   "line": 7,
+   "grade": "absent",
+   "outcome": "new",
+   "draft": "judge"
+  },
+  {
+   "id": "route-in-docstring",
+   "kind": "http-route",
+   "name": "/admin/users",
+   "file": "app/helpers.py",
+   "grade": "undetected",
+   "draft": "none"
+  },
+  {
+   "id": "route-in-comment",
+   "kind": "http-route",
+   "name": "/commented/out",
+   "file": "app/notes.py",
+   "grade": "undetected",
+   "draft": "none"
+  },
+  {
    "id": "argparse",
    "kind": "cli-flag",
    "name": "--dry-run",

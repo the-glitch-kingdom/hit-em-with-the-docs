@@ -4,7 +4,7 @@
  */
 import { relative } from 'path';
 import { GENERATED, NOT_CODE, list_tracked_files, read_code_file } from '../locate.js';
-import { find_value_in_name, has_key_token } from '../../security/gate.js';
+import { find_block_lines, find_value_in_name, has_key_token } from '../../security/gate.js';
 import { SURFACE_DETECTORS, WITHHELD_PATH, placeholder_name, type Surface } from './detectors.js';
 
 export { SURFACE_DETECTORS, KIND_LABEL, WITHHELD_PATH, placeholder_name, type Surface, type SurfaceKind, type SurfaceDetector } from './detectors.js';
@@ -57,6 +57,10 @@ export function find_surface_names(file: string, lines: string[]): Map<number, s
   return names;
 }
 
+// route text in prose (#125): a line whose first text is a line comment, `#` for these languages and `//` for the rest
+const HASH_COMMENT_FILE = /\.(?:py|pyi|rb|sh|bash|zsh)$/;
+const is_comment_line = (file: string, text: string): boolean => (HASH_COMMENT_FILE.test(file) ? /^\s*#/ : /^\s*\/\//).test(text);
+
 /** An ignore entry is a path prefix, or a glob (`*` within a folder, `**` across folders). */
 export function is_ignored(file: string, ignore: string[]): boolean {
   return ignore.some((entry) => {
@@ -80,7 +84,10 @@ export async function detect_surfaces(options: { repo_root: string; docs_root: s
     const text = await read_code_file(repo_root, file);
     if (text === undefined || GENERATED.test(text.split('\n', 8).join('\n'))) continue;
     const lines = text.split('\n');
-    for (const surface of detectors.flatMap((detector) => detector.detect(file, lines)).map(screen_name)) {
+    // a route in a docstring, block comment or line comment is documentation, not a route the file serves; a file the lexer gives up on marks nothing (today's behaviour)
+    const prose = find_block_lines(text, file);
+    const is_prose_route = (surface: Surface): boolean => surface.kind === 'http-route' && (prose.has(surface.line - 1) || is_comment_line(file, lines[surface.line - 1] ?? ''));
+    for (const surface of detectors.flatMap((detector) => detector.detect(file, lines)).filter((found) => !is_prose_route(found)).map(screen_name)) {
       const key = `${surface.kind}\0${surface.name}\0${file}\0${surface.line}`;
       if (!seen.has(key)) { seen.add(key); surfaces.push(surface); }
     }

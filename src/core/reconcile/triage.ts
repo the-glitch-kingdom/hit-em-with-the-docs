@@ -230,12 +230,13 @@ export function find_dirty_in_scope(docs_root: string, doc_paths: string[]): str
 
 const is_non_empty = (value: unknown): boolean => (Array.isArray(value) ? value.length > 0 : typeof value === 'string' ? value.trim() !== '' : !!value);
 
-function is_attributed(data: Record<string, unknown>): boolean {
+/** `reviewed_in_ledger`: a generated doc carries no last_verified (#122), so a ledger review of its current content stands in for it. */
+function is_attributed(data: Record<string, unknown>, reviewed_in_ledger = false): boolean {
   const symptoms = Array.isArray(data.symptoms) ? data.symptoms : [];
   const cited =
     is_non_empty(data.sources) || is_non_empty(data.provenance) || is_non_empty(data.cites) ||
     symptoms.some((symptom) => symptom && typeof symptom === 'object' && is_non_empty((symptom as { cites?: unknown }).cites));
-  return cited && is_non_empty(data.last_verified);
+  return cited && (is_non_empty(data.last_verified) || (data.generated === true && reviewed_in_ledger));
 }
 
 export async function triage_docs(options: {
@@ -369,7 +370,7 @@ export async function triage_docs(options: {
 
     const reasons: string[] = [];
     let lane: Lane;
-    const attributed = is_attributed(doc.data);
+    const attributed = is_attributed(doc.data, is_reviewed(options.ledger?.entries[doc.doc_path], compute_content_hash(doc.raw_text)));
     if (own_findings.length || blocked.size) {
       lane = 'secret';
       for (const finding of own_findings) reasons.push(`secret: ${format_finding(finding)}`);

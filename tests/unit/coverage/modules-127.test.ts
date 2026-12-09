@@ -68,6 +68,14 @@ describe('coverage.modules (#127)', () => {
     expect(wide_files).toContain('src/small.ts');
     for (const out of ['src/api.test.ts', 'src/gen.ts', 'src/migrations/001_init.ts', 'src/node_modules/x.ts', 'tests/unit/a.ts']) expect(wide_files).not.toContain(out);
   });
+
+  it('never lists a credential store, key, env or secret-named file (review, #127)', async () => {
+    const secret_files = ['.aws/credentials', 'infra/prod.tfvars', 'infra/terraform.tfstate', 'src/.pgpass', 'src/credentials.json', 'src/service-account.json', 'src/id_rsa.bak', 'src/x.env', 'src/secrets/vault.ts', 'src/db_password.ts'];
+    const repo = make_repo({ ...Object.fromEntries(secret_files.map((file) => [file, body(20)])), 'src/plain.ts': body(20) });
+    const listed = (await run(repo, { modules: { include: ['**'] } })).modules!.entries.map((entry) => entry.file);
+    expect(listed).toContain('src/plain.ts');
+    for (const file of secret_files) expect(listed, file).not.toContain(file);
+  });
   it('grades a doc that cites and explains a file explained, a mention named, a folder citation named only', async () => {
     const report = await run(make_repo(files), MODULES);
     expect(grade_of(report, 'src/billing/invoice.ts')).toBe('explained');

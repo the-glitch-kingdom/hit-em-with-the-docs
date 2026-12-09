@@ -39,7 +39,7 @@ describe('--help carries the usage guide (#120)', () => {
   });
   it('reference --help names the command, marker, check and safety rules (#123)', () => {
     const text = help('reference');
-    for (const term of ['hewtd reference --check', 'generated_by: hewtd-reference', 'reference/schedules.md', 'security gate', 'file:line', 'never overwritten', 'docs/reference-command.md'])
+    for (const term of ['hewtd reference --check', 'generated_by: hewtd-reference', 'reference/schedules.md', 'never copied', 'file:line', 'never overwritten', 'docs/reference-command.md'])
       expect(text, term).toContain(term);
   });
   it('guard --help names the staged checks, the config key and the exit codes (#131)', () => {
@@ -85,7 +85,9 @@ describe('--help carries the usage guide (#120)', () => {
     };
     for (const [file, terms] of Object.entries(expected)) for (const term of terms) expect(read(file), `${file}: ${term}`).toContain(term);
     const notes = JSON.parse(read('upgrade-notes.json'))['3.10.0'];
-    expect(notes.config_keys[0]).toMatchObject({ key: 'coverage.modules', default: null });
+    // opt-in, so --fix never writes it (as targets.code_coverage in 3.7.0)
+    expect(notes.config_keys).toEqual([]);
+    expect(notes.behaviour_changes[0].note).toContain('coverage.modules');
     expect(notes.hook_block).toBeNull();
     expect(notes.behaviour_changes.map((entry: { issue: number }) => entry.issue)).toEqual([127, 123]);
   });

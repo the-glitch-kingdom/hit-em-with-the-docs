@@ -119,8 +119,8 @@ export async function detect_surfaces(options: { repo_root: string; docs_root: s
   return surfaces;
 }
 
-/** Env files, private keys and certificates are never listed as modules, even when include names them. */
-const SENSITIVE_FILE = /(?:^|\/)(?:\.env(?:\..*)?|id_(?:rsa|dsa|ecdsa|ed25519)(?:\.pub)?|\.npmrc|\.netrc|[^/]*\.(?:pem|key|crt|cer|p12|pfx|jks|keystore))$/i;
+/** Never a module (#127 review): credential stores, key and env files, and any path segment naming a secret, credential, password or token. Fails closed: `tokenizer.ts` is left out too. */
+const SENSITIVE_FILE = /(?:^|\/)(?:\.(?:aws|ssh|gnupg|docker|kube)\/|[^/]*(?:secret|credential|password|passwd|token|private[-_]?key|service[-_]?account)[^/]*(?:\/|$)|(?:\.env|\.pgpass|\.htpasswd|\.npmrc|\.pypirc|\.netrc|\.git-credentials)(?:\..*)?$|id_(?:rsa|dsa|ecdsa|ed25519)[^/]*$|[^/]*\.(?:env|pem|key|crt|cer|p12|pfx|jks|keystore|tfvars|tfstate|kdbx|ovpn)(?:\.[^/]*)?$)/i;
 const is_outside_link = (repo_root: string, file: string): boolean => {
   try { return lstatSync(join(repo_root, file)).isSymbolicLink() && !realpathSync(join(repo_root, file)).startsWith(realpathSync(repo_root) + sep); } catch { return true; }
 };

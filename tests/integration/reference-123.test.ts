@@ -135,10 +135,10 @@ describe('never overwrites a doc a person wrote (#123)', () => {
 });
 
 describe('security: nothing a value, nothing withheld (#123)', () => {
-  it('copies a clean comment, and leaves out a host:port, URL or token comment', () => {
+  it('copies no comment text, clean or not: names and file:line only', () => {
     hewtd(['reference']);
     const routes = read(`${REF}/routes.md`);
-    expect(routes).toContain('lists the items a caller may read');
+    expect(routes).not.toContain('lists the items a caller may read');
     expect(routes).toContain('`/orders`');
     for (const secret of [HOST_PORT, URL_TEXT, TOKEN, 'db.internal', 'hooks.example', 'calls', 'afterwards']) expect(routes, secret).not.toContain(secret);
     expect(routes).toContain('`/hooks`'); // the name stays, the text is gone
@@ -148,18 +148,19 @@ describe('security: nothing a value, nothing withheld (#123)', () => {
     hewtd(['reference']);
     const all = ['routes', 'cli', 'schedules', 'alert-rules'].map((n) => read(`${REF}/${n}.md`)).join('\n');
     for (const value of ['0 4 * * *', '0.5', '17m', '5m', '10.0.0.5']) expect(all, value).not.toContain(value);
-    expect(read(`${REF}/schedules.md`)).toContain('nightly cleanup');
+    expect(read(`${REF}/schedules.md`)).not.toContain('nightly cleanup');
     expect(read(`${REF}/alert-rules.md`)).toContain('- alert rule (ops/alerts.yml:5)');
   });
 });
 
 describe('python docstrings (#123)', () => {
-  it('a clean one-line docstring is copied, one with a host:port is left out', () => {
+  it('no docstring is copied, clean or not', () => {
     put('src/jobs.py', `@app.route('/a')\ndef a():\n    """Lists the a records."""\n\n@app.route('/b')\ndef b():\n    """Reads ${HOST_PORT} directly."""\n`);
     commit();
     hewtd(['reference']);
     const routes = read(`${REF}/routes.md`);
-    expect(routes).toContain('- Lists the a records.');
+    expect(routes).not.toContain('Lists the a records');
+    expect(routes).toContain('`/a` (src/jobs.py:1)\n');
     expect(routes).not.toContain(HOST_PORT);
     expect(routes).toContain('`/b` (src/jobs.py:5)\n');
   });

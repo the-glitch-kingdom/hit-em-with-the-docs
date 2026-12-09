@@ -440,7 +440,7 @@ export async function apply_reviews(options: {
         validate_no_secrets([...(entry.patch ?? []).map((patch) => patch.new), entry.draft ?? '', entry.pointer?.summary ?? '', ...(entry.phrases ?? []), JSON.stringify(entry.frontmatter ?? {})].join('\n'), entry.path, secrets_config);
         // #122: a generated doc is written by its generator, a drift guard compares it byte for byte: nothing is written, the ledger keeps the review by content hash
         if (parse_frontmatter<Record<string, unknown>>(raw_text).data.generated === true && entry.verdict !== 'archive' && entry.verdict !== 'secret') {
-          if (!GENERATED_REVIEW_VERDICTS.has(entry.verdict) || entry.patch?.length) throw new Error('generated: true doc: hewtd never writes into it, regenerate it from its source instead');
+          if (!GENERATED_REVIEW_VERDICTS.has(entry.verdict) || entry.patch?.length || entry.phrases?.length || Object.keys(entry.frontmatter ?? {}).length) throw new Error('generated: true doc: hewtd never writes into it, regenerate it from its source instead');
           detail = 'generated doc: nothing written, the review is kept in the ledger';
         } else if (entry.verdict === 'merge') {
           const body = parse_frontmatter(raw_text).content;

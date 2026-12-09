@@ -62,4 +62,13 @@ describe('generated docs get no frontmatter write (#122)', () => {
     expect(out.stdout + out.stderr).toMatch(/generated.*regenerate/i);
     expect(read(GEN)).toBe(before);
   });
+
+  it('a fields or phrases verdict on a generated doc is refused, never silently dropped (review)', () => {
+    expect(hewtd(['reconcile', '--changed', '--write-review']).status).toBe(0);
+    const before = read(GEN);
+    fill({ verdict: 'fields', frontmatter: { purpose: 'A purpose.' } });
+    const out = hewtd(['reconcile', '--apply', review_file()]);
+    expect(out.stdout + out.stderr).toMatch(/generated.*regenerate/i);
+    expect(read(GEN)).toBe(before);
+  });
 });

@@ -57,6 +57,15 @@ describe('staged doc deletion', () => {
     g('add', '-A');
     expect(guard().status).toBe(0);
   });
+  it('an unrelated same-named file added under archive/ is not an archive move (review)', () => {
+    set_config({ require_guard: true });
+    mkdirSync(join(root, '.documentation/architecture/ops'), { recursive: true });
+    g('rm', '-q', '-f', '.documentation/architecture/b.md');
+    put('.documentation/archive/b.md', '# unrelated\n');
+    g('add', '-A');
+    expect(all(guard())).toContain('architecture/b.md');
+    expect(guard().status).toBe(1);
+  });
   it('a doc outside the docs root and a doc already in archive/ are not flagged', () => {
     set_config({ require_guard: true });
     put('notes/x.md', '# x\n'); put('.documentation/architecture/archive/old.md', '# old\n');

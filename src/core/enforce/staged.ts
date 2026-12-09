@@ -1,8 +1,9 @@
 import { spawnSync } from 'child_process';
 import { mkdtempSync, readFileSync, rmSync, existsSync } from 'fs';
 import { tmpdir } from 'os';
-import { basename, join, relative } from 'path';
+import { join, relative } from 'path';
 import { is_archived, is_generated_index_relative, type EnforcementPolicy } from './guard.js';
+import { parse_frontmatter } from '../../utils/frontmatter.js';
 import { regenerate_indexes } from '../../generators/regenerate.js';
 
 // eslint-disable-next-line id-denylist -- child_process option name
@@ -29,7 +30,7 @@ export async function check_staged_guard(repo_root: string, docs_root: string, p
   if (diff.status !== 0) throw new Error(`git diff --cached failed: ${diff.stderr.trim()}`);
   const parts = diff.stdout.split('\0');
   const deleted: string[] = [];
-  const archived_names = new Set<string>();
+  const archived_origins = new Set<string>();
   const staged_indexes: string[] = [];
   for (let i = 0; i < parts.length && parts[i]; i++) {
     const status = parts[i]![0]!;
@@ -38,12 +39,18 @@ export async function check_staged_guard(repo_root: string, docs_root: string, p
     const [first, last] = [under_docs(paths[0]!), under_docs(paths[paths.length - 1]!)];
     if (last === undefined) continue;
     if (status === 'D' && first !== undefined) deleted.push(first);
-    if ((status === 'A' || status === 'R') && is_archived(last)) archived_names.add(basename(last));
+    if (status === 'R' && is_archived(last)) archived_origins.add(first ?? '');
+    // an add under archive/ is a move only when its archive stamp names the deleted doc
+    if (status === 'A' && is_archived(last)) {
+      const staged = run_git(repo_root, ['show', `:${paths[0]}`]);
+      const from = staged.status === 0 ? parse_frontmatter<Record<string, unknown>>(staged.stdout).data.archived_from : undefined;
+      if (typeof from === 'string') archived_origins.add(from);
+    }
     if (status !== 'D' && is_generated_index_relative(last)) staged_indexes.push(last);
   }
   // archive stamps the file, so git may see a delete plus an add rather than a rename: a same-named add under archive/ is the move
   const deleted_docs = policy.blockDocDeletion
-    ? deleted.filter((path) => /\.md$/.test(path) && !is_archived(path) && !is_generated_index_relative(path) && !archived_names.has(basename(path)))
+    ? deleted.filter((path) => /\.md$/.test(path) && !is_archived(path) && !is_generated_index_relative(path) && !archived_origins.has(path))
     : [];
   return { deleted_docs, stale_indexes: policy.blockIndexEdits && staged_indexes.length ? await find_stale_indexes(repo_root, docs_rel, staged_indexes) : [] };
 }

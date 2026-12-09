@@ -48,7 +48,7 @@ export async function check_staged_guard(repo_root: string, docs_root: string, p
     }
     if (status !== 'D' && is_generated_index_relative(last)) staged_indexes.push(last);
   }
-  // archive stamps the file, so git may see a delete plus an add rather than a rename: a same-named add under archive/ is the move
+  // archive stamps the file, so git may see a delete plus an add rather than a rename: an add under archive/ whose archived_from names the deleted doc is the move
   const deleted_docs = policy.blockDocDeletion
     ? deleted.filter((path) => /\.md$/.test(path) && !is_archived(path) && !is_generated_index_relative(path) && !archived_origins.has(path))
     : [];

@@ -123,10 +123,12 @@ hewtd guard --staged [--hook]
 ```
 
 - A staged deletion of a `.md` doc under the docs root outside `archive/` is flagged. A rename into
-  `archive/` (or a delete plus a same-named add under `archive/`, which is what `hewtd archive` can look like
-  to git when it stamps the file) is not.
+  `archive/` is not, nor a delete plus an add under `archive/` whose `archived_from` names the deleted doc
+  (what `hewtd archive` looks like to git when it stamps the file). An unrelated same-named add is a deletion.
 - A staged generated INDEX.md or REGISTRY.md that differs from a fresh render of the STAGED tree (the
-  working tree is ignored; the generator's date stamp is not compared) is flagged.
+  working tree is ignored; the generator's date stamp is not compared) is flagged. A doc with no
+  `last_updated` shows the render date in its index row, so an index rendered on an earlier day can be
+  flagged; run `hewtd index` and stage the result (give such docs `last_updated` to stop it).
 - It warns and exits 0 by default. `reconcile.require_guard: true` makes it block: exit 1, or exit 3 with
   `--hook`. The hook line is `hewtd guard --staged --hook || [ $? -ne 3 ] || exit 1`, so an older hewtd that
   has no `guard` command (it exits 1) never blocks a commit; only this command's own block does.

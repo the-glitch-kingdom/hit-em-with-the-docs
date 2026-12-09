@@ -157,3 +157,30 @@ export function summarize_grades(graded: GradedSurface[]): GradeSummary {
   const sort = (table: Record<string, GradeCounts>): Record<string, GradeCounts> => Object.fromEntries(Object.entries(table).sort(([a], [b]) => a.localeCompare(b)));
   return { ...summary, by_kind: sort(summary.by_kind), by_area: sort(summary.by_area) };
 }
+
+export interface GradedModule { file: string; grade: Grade; named_in: string[]; explained_by?: string }
+
+/**
+ * Modules (#127), graded under two names: the repo path, and the file stem inside backticks only (a bare stem such as
+ * `index` or `utils` is a word). A doc names a module by writing either name or by citing the file or a folder holding
+ * it in `sources`; it explains it only when it cites the file itself (never a folder) and has a sentence or a
+ * section about it, by the same rule as every other surface.
+ */
+export function grade_modules(files: string[], docs: DocText[]): GradedModule[] {
+  const prepared = docs.map(prepare).filter((item) => !item.archived).sort((a, b) => a.doc.path.localeCompare(b.doc.path));
+  return files.map((file): GradedModule => {
+    const stem = (file.split('/').pop() ?? file).replace(/\.[^.]+$/, '').toLowerCase();
+    const forms = [file.toLowerCase(), ...(stem ? [`\`${stem}\``] : [])];
+    const cites_file = (doc: DocText): boolean => doc.sources.includes(file) || doc.text.includes(file);
+    const cites_folder = (doc: DocText): boolean => doc.sources.some((source) => file.startsWith(source.replace(/\/?$/, '/')));
+    const named = prepared.filter((item) => cites_file(item.doc) || cites_folder(item.doc) || forms.some((form) => find_form(item.lower, form, false) >= 0));
+    const explainer = named.find((item) => cites_file(item.doc) && (list_sentences(item, forms, false).some(({ rest, list }) => !list && states_purpose(rest, new Set())) || has_named_section(item, forms, false)));
+    return { file, grade: explainer ? 'explained' : named.length ? 'named' : 'absent', named_in: named.map((item) => item.doc.path), ...(explainer && { explained_by: explainer.doc.path }) };
+  });
+}
+
+export function summarize_modules(graded: GradedModule[]): GradeCounts {
+  const counts = empty_counts();
+  for (const item of graded) { counts.total++; counts[item.grade]++; }
+  return counts;
+}

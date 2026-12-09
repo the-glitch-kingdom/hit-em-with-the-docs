@@ -478,5 +478,29 @@
    "file": "deploy/maintenance.cron",
    "reason": "one of several entries in a cron list; the list is scored once through its first entry"
   }
- ]
+ ],
+ "modules": {
+  "note": "#127: run with coverage.modules { include: lib/**, min_lines 15 }. entries are every module and its grade; absent_files are never listed (tests, generated, migrations, below min_lines); held counts paths that hold a value.",
+  "entries": [
+   {
+    "file": "lib/carts.ts",
+    "grade": "named"
+   },
+   {
+    "file": "lib/empty.ts",
+    "grade": "absent"
+   },
+   {
+    "file": "lib/orders.ts",
+    "grade": "explained"
+   }
+  ],
+  "not_listed": [
+   "lib/__tests__/orders.ts",
+   "lib/generated.ts",
+   "lib/migrations/0001_init.ts",
+   "lib/tiny.ts"
+  ],
+  "held": 1
+ }
 }

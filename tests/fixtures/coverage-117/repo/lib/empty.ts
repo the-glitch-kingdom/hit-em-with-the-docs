@@ -1,0 +1,16 @@
+export function void_0(input: number): number { return input + 0; }
+export function void_1(input: number): number { return input + 1; }
+export function void_2(input: number): number { return input + 2; }
+export function void_3(input: number): number { return input + 3; }
+export function void_4(input: number): number { return input + 4; }
+export function void_5(input: number): number { return input + 5; }
+export function void_6(input: number): number { return input + 6; }
+export function void_7(input: number): number { return input + 7; }
+export function void_8(input: number): number { return input + 8; }
+export function void_9(input: number): number { return input + 9; }
+export function void_10(input: number): number { return input + 10; }
+export function void_11(input: number): number { return input + 11; }
+export function void_12(input: number): number { return input + 12; }
+export function void_13(input: number): number { return input + 13; }
+export function void_14(input: number): number { return input + 14; }
+export function void_15(input: number): number { return input + 15; }

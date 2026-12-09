@@ -11,7 +11,7 @@ import { basename, join, relative, resolve } from 'path';
 import { parse_frontmatter } from '../../utils/frontmatter.js';
 import type { PluginConfig } from '../../utils/config.js';
 import { is_weak_purpose } from './retrieval.js';
-import { list_graded_surfaces } from '../coverage/coverage.js';
+import { list_graded_modules, list_graded_surfaces } from '../coverage/coverage.js';
 import { find_archive_candidates } from '../archive/candidates.js';
 import { compute_content_hash, is_reviewed, load_ledger } from '../reconcile/ledger.js';
 import { find_unreviewed_docs, get_verified_day, list_markdown_files, triage_docs } from '../reconcile/triage.js';
@@ -121,6 +121,14 @@ export async function compute_targets(options: { repo_root: string; docs_root: s
       const met = of_kind.length === 0 || explained / of_kind.length >= min;
       const missing = of_kind.filter((surface) => surface.grade !== 'explained').map((surface) => surface.file).filter((file, i, all) => all.indexOf(file) === i);
       rows.push({ id: `code_coverage_${kind.replace(/-/g, '_')}`, label: `${kind} surfaces explained in a doc`, value: explained, total: of_kind.length, target: `>= ${Math.round(min * 100)}%`, met, held: held_surfaces.filter((surface) => surface.kind === kind).length, ...(!met && { next: 'hewtd coverage --write-review', files: sample(missing) }) });
+    }
+    const modules = await list_graded_modules({ repo_root, docs_root, config });
+    if (modules) {
+      // opt-in (#127): present only when coverage.modules is configured
+      const explained = modules.graded.filter((item) => item.grade === 'explained').length;
+      const missing = modules.graded.filter((item) => item.grade !== 'explained').map((item) => item.file);
+      const met = modules.graded.length === 0 || explained / modules.graded.length >= min;
+      rows.push({ id: 'code_coverage_module', label: 'module surfaces explained in a doc', value: explained, total: modules.graded.length, target: `>= ${Math.round(min * 100)}%`, met, held: modules.held, ...(!met && { next: 'hewtd coverage', files: sample(missing) }) });
     }
   }
   return { rows, note: TARGETS_NOTE };

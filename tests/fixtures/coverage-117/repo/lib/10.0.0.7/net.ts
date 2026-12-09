@@ -1,0 +1,16 @@
+export function net_0(input: number): number { return input + 0; }
+export function net_1(input: number): number { return input + 1; }
+export function net_2(input: number): number { return input + 2; }
+export function net_3(input: number): number { return input + 3; }
+export function net_4(input: number): number { return input + 4; }
+export function net_5(input: number): number { return input + 5; }
+export function net_6(input: number): number { return input + 6; }
+export function net_7(input: number): number { return input + 7; }
+export function net_8(input: number): number { return input + 8; }
+export function net_9(input: number): number { return input + 9; }
+export function net_10(input: number): number { return input + 10; }
+export function net_11(input: number): number { return input + 11; }
+export function net_12(input: number): number { return input + 12; }
+export function net_13(input: number): number { return input + 13; }
+export function net_14(input: number): number { return input + 14; }
+export function net_15(input: number): number { return input + 15; }

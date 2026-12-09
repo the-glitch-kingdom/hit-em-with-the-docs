@@ -35,4 +35,15 @@ describe('targets.code_coverage (#117)', () => {
     put('.claude/hit-em-with-the-docs.json', JSON.stringify({ targets: { code_coverage: { min: 0.9 } }, coverage: { ignore: [{ name: 'OLD_LIMIT', reason: 'dead' }] } }));
     expect(rows().find((r) => r.id === 'code_coverage_constant')).toMatchObject({ value: 1, total: 1, met: true, held: 1 });
   });
+  it('a module row only when coverage.modules is set too (#127)', () => {
+    put('src/svc.ts', Array.from({ length: 20 }, (_, n) => `export const v${n} = ${n};`).join('\n') + '\n');
+    execFileSync('git', ['add', '-A'], { cwd: root });
+    execFileSync('git', ['-c', 'user.name=T', '-c', 'user.email=t@t', 'commit', '-qm', 'y'], { cwd: root });
+    put('.claude/hit-em-with-the-docs.json', JSON.stringify({ targets: { code_coverage: { min: 0.9 } } }));
+    expect(rows().some((row) => row.id === 'code_coverage_module')).toBe(false);
+    put('.claude/hit-em-with-the-docs.json', JSON.stringify({ targets: { code_coverage: { min: 0.9 } }, coverage: { modules: { include: ['src/**'] } } }));
+    expect(rows().find((row) => row.id === 'code_coverage_module')).toMatchObject({ value: 0, total: 1, met: false, held: 0 });
+    put('.claude/hit-em-with-the-docs.json', JSON.stringify({ coverage: { modules: { include: ['src/**'] } } }));
+    expect(rows().some((row) => row.id === 'code_coverage_module')).toBe(false); // no target, no row
+  });
 });

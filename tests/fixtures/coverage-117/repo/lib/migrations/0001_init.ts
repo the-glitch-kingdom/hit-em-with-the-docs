@@ -1,0 +1,16 @@
+export function mig_0(input: number): number { return input + 0; }
+export function mig_1(input: number): number { return input + 1; }
+export function mig_2(input: number): number { return input + 2; }
+export function mig_3(input: number): number { return input + 3; }
+export function mig_4(input: number): number { return input + 4; }
+export function mig_5(input: number): number { return input + 5; }
+export function mig_6(input: number): number { return input + 6; }
+export function mig_7(input: number): number { return input + 7; }
+export function mig_8(input: number): number { return input + 8; }
+export function mig_9(input: number): number { return input + 9; }
+export function mig_10(input: number): number { return input + 10; }
+export function mig_11(input: number): number { return input + 11; }
+export function mig_12(input: number): number { return input + 12; }
+export function mig_13(input: number): number { return input + 13; }
+export function mig_14(input: number): number { return input + 14; }
+export function mig_15(input: number): number { return input + 15; }

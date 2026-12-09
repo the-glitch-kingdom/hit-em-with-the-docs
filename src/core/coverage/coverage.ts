@@ -8,11 +8,11 @@
 import type { CoverageIgnore, PluginConfig } from '../../utils/config.js';
 import { build_position_facet } from './facets.js';
 import { load_doc_texts } from './decide.js';
-import { grade_surfaces, summarize_grades, type GradedSurface, type GradeSummary } from './grade.js';
+import { grade_modules, grade_surfaces, summarize_grades, summarize_modules, type GradeCounts, type GradedModule, type GradedSurface, type GradeSummary } from './grade.js';
 import { list_tracked_files, type LocateResult, type FacetHit } from './locate.js';
 import { DECLARED_LIST_MIN, type DeclaredList } from './merge.js';
 import { plan_coverage_misses, type CoveragePlan, type FacetGap } from './plan.js';
-import { detect_surfaces, is_ignored, KIND_LABEL, type Surface, type SurfaceKind } from './surfaces/index.js';
+import { detect_modules, detect_surfaces, is_ignored, KIND_LABEL, type Surface, type SurfaceKind } from './surfaces/index.js';
 
 export interface HeldSurface { kind: SurfaceKind; name: string; file: string; reason?: string }
 /** A surface whose name was withheld or unresolved: only where it is, never what it was called. Outside the ratio, never graded (#126). */
@@ -24,6 +24,8 @@ export interface CoverageReport {
   held: { total: number; by_kind: Record<string, number>; entries: HeldSurface[] };
   unnamed: { total: number; by_kind: Record<string, number>; entries: UnnamedSurface[] };
   generate_reference: GenerateReference[];
+  /** Only with `coverage.modules` (#127): every module graded, in its own row, outside the headline ratio. `held` counts files whose path holds a value, never named. */
+  modules?: GradeCounts & { held: number; entries: { file: string; grade: GradedModule['grade'] }[] };
   /** Absent, or named with behaviour, and not in a declared list: what went through the engine. */
   triaged: number;
   plan?: CoveragePlan;
@@ -60,6 +62,15 @@ export async function list_graded_surfaces(options: { repo_root: string; docs_ro
 }
 
 /** One miss per surface: the facet is its escaped name, and for a constant with a stateable value, the line `NAME = value`. */
+/** Opt-in (#127): the modules the config asks for, graded; undefined when `coverage.modules` is unset. */
+export async function list_graded_modules(options: { repo_root: string; docs_root: string; config: PluginConfig }): Promise<{ graded: GradedModule[]; held: number } | undefined> {
+  const { repo_root, docs_root, config } = options;
+  if (!config.coverage.modules) return undefined;
+  const ignore = config.coverage.ignore.flatMap((entry) => (entry.path ? [entry.path] : []));
+  const { files, withheld } = await detect_modules({ repo_root, docs_root, cold_root: config.reconcile.cold_root, modules: config.coverage.modules, ignore });
+  return { graded: grade_modules(files, await load_doc_texts(docs_root)), held: withheld };
+}
+
 function build_miss(surface: GradedSurface): { gap: FacetGap; facet: string } {
   // a yargs flag is declared as `option('name')`, so the dashes are optional in the code and in the docs
   const name = surface.source_kind === 'yargs-flag' ? `(?<![\\w])(?:--)?${escape_regex(surface.name.replace(/^--/, ''))}(?![\\w-])` : `(?<![\\w-])${escape_regex(surface.name)}(?![\\w-])`;
@@ -72,6 +83,7 @@ function build_miss(surface: GradedSurface): { gap: FacetGap; facet: string } {
 export async function run_coverage(options: { repo_root: string; docs_root: string; config: PluginConfig; today?: string }): Promise<CoverageReport> {
   const { graded, held, unnamed } = await list_graded_surfaces(options);
   const summary = summarize_grades(graded);
+  const modules = await list_graded_modules(options);
   const held_by_kind: Record<string, number> = {};
   for (const entry of held) held_by_kind[entry.kind] = (held_by_kind[entry.kind] ?? 0) + 1;
 
@@ -111,6 +123,7 @@ export async function run_coverage(options: { repo_root: string; docs_root: stri
     warnings, summary, surfaces: graded, held: { total: held.length, by_kind: held_by_kind, entries: held },
     unnamed: { total: unnamed.length, by_kind: unnamed_by_kind, entries: unnamed },
     generate_reference: [...generate.values()].sort((a, b) => a.kind.localeCompare(b.kind) || a.file.localeCompare(b.file)),
+    ...(modules && { modules: { ...summarize_modules(modules.graded), held: modules.held, entries: modules.graded.map(({ file, grade }) => ({ file, grade })) } }),
     triaged: drafted.length, ...(plan && { plan }),
   };
 }
@@ -122,6 +135,7 @@ export function render_coverage_table(report: CoverageReport): string {
     `  ${pad(label, 18)}${pad(String(counts.total), 7)}${pad(String(counts.absent), 8)}${pad(String(counts.named), 7)}${pad(String(counts.explained), 10)}${held ? `${held} held` : ''}`.trimEnd();
   const head = `  ${pad('', 18)}${pad('total', 7)}${pad('absent', 8)}${pad('named', 7)}explained`;
   const lines = ['By kind', head, ...Object.entries(report.summary.by_kind).map(([kind, counts]) => row(kind, counts, report.held.by_kind[kind])), row('all', report.summary.total, report.held.total), '', 'By code area', head, ...Object.entries(report.summary.by_area).map(([area, counts]) => row(area, counts))];
+  if (report.modules) lines.push('', 'Modules (coverage.modules, outside the ratio above)', head, row('module', report.modules), ...(report.modules.held ? [`  ${report.modules.held} module(s) held: a file path holds a value`] : []));
   for (const warning of report.warnings) lines.push('', `warning: ${warning}`);
   if (report.held.total) lines.push('', `${report.held.total} surface(s) held, by coverage.ignore or because a file path holds a value (counted apart, never missed)`);
   if (report.unnamed.total) lines.push('', `${report.unnamed.total} surface(s) unnamed: the code gives no name a doc could use, so they are outside the ratio (kind, file:line)`, ...report.unnamed.entries.map((entry) => `  ${entry.kind} ${entry.file}:${entry.line}`));

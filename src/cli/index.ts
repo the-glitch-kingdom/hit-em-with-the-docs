@@ -1251,6 +1251,7 @@ What the output means:
 
 Config (.claude/hit-em-with-the-docs.json):
   coverage.ignore        path prefixes, globs or { "name", "reason" } held on purpose
+  coverage.modules       opt-in module surfaces: { "include": globs, "exclude": globs, "min_lines": 15 }, own row, outside the ratio
   targets.code_coverage  opt-in advisory row in hewtd audit ({ "min", "reason" })
 
 What is skipped and how names match (details: docs/coverage.md, "What is skipped and how names match"):

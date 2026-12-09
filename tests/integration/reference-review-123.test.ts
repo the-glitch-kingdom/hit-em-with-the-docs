@@ -23,6 +23,7 @@ const LEAKS = [
   'token env ACME_TOKEN_9f8e7d6c5b4a', 'listens on 8443 behind the proxy', 'owner is account 4821 7733 9910',
   'webhook secret rotates monthly, user svc_billing_prod', `zero${ZW}width host db${ZW}.prod${ZW}.acme${ZW}.io`, `adm${CYR}n pass is Trustno`,
   `line sep${LS}## injected heading${LS}- fake entry`,
+  'sends invoices to billing.acme.de nightly', 'reads from the vault at kv/payments/stripe',
 ];
 
 beforeAll(() => { if (!existsSync(CLI)) throw new Error('run `npm run build` before the integration tests'); });
@@ -43,7 +44,7 @@ describe('notes never carry a value (review, #123)', () => {
     expect(text).toContain('lists the items a caller may read');
     for (let i = 0; i < LEAKS.length; i++) expect(text, `/r${i}`).toContain(`\`/r${i}\``);
     expect(text).not.toMatch(/[^\x20-\x7e\n]/);
-    for (const bad of ['250ms', 'timeout', 'hunter2', 'correcthorse', '0 3 *', '9090', '8443', '4821', 'svc_billing', 'ACME_TOKEN', 'acme', 'injected', '* * * *', 'rotate']) expect(text, bad).not.toContain(bad);
+    for (const bad of ['250ms', 'timeout', 'hunter2', 'correcthorse', '0 3 *', '9090', '8443', '4821', 'svc_billing', 'ACME_TOKEN', 'acme', 'injected', '* * * *', 'rotate', 'billing.acme', 'kv/payments']) expect(text, bad).not.toContain(bad);
   });
 });
 

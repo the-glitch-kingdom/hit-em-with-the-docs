@@ -48,9 +48,9 @@ function find_note_text(file: string, lines: string[], line: number): string {
 
 /** Words that name or sit next to a value; a note with one is never copied. */
 const VALUE_WORD = /\b(?:pass\w*|pw|secret|token|key|cred\w*|login|auth\w*|timeout|retr(?:y|ies)|threshold|port|budget|interval|limit|cron|user|account|owner|host|address|email)\b/i;
-/** Fail closed: only plain ASCII prose is kept, with no digit, symbol, long word or value word, and nothing the gate or key-token check flags. */
+/** Fail closed: only plain ASCII prose is kept, with no digit, symbol, dot or slash inside a word (hosts, paths), long word or value word, and nothing the gate or key-token check flags. */
 function is_copyable_note(text: string, file: string): boolean {
-  if (!/^[A-Za-z][A-Za-z ,.'()/-]{0,239}$/.test(text) || /[A-Za-z]{21}/.test(text) || VALUE_WORD.test(text) || is_security_sensitive(text) || has_key_token(text)) return false;
+  if (!/^[A-Za-z][A-Za-z ,.'()/-]{0,239}$/.test(text) || /[A-Za-z]{21}/.test(text) || /\S[./]\S/.test(text) || VALUE_WORD.test(text) || is_security_sensitive(text) || has_key_token(text)) return false;
   return check_security_gate(text, file, { allow: [], disabled_rules: [] }).length === 0;
 }
 

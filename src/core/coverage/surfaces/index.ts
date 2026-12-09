@@ -2,7 +2,8 @@
  * Surface inventory (#117): walk tracked code once and run every detector over each file it applies to. Skips what
  * locate skips (docs, archive, cold root, NOT_CODE, generated, oversized, binary) plus tests and the ignore list.
  */
-import { relative } from 'path';
+import { join, relative, sep } from 'path';
+import { lstatSync, realpathSync } from 'fs';
 import type { ModulesConfig } from '../../../utils/config.js';
 import { GENERATED, NOT_CODE, list_tracked_files, read_code_file } from '../locate.js';
 import { find_block_lines, find_value_in_name, has_key_token } from '../../security/gate.js';
@@ -118,6 +119,11 @@ export async function detect_surfaces(options: { repo_root: string; docs_root: s
   return surfaces;
 }
 
+/** Env files, private keys and certificates are never listed as modules, even when include names them. */
+const SENSITIVE_FILE = /(?:^|\/)(?:\.env(?:\..*)?|id_(?:rsa|dsa|ecdsa|ed25519)(?:\.pub)?|\.npmrc|\.netrc|[^/]*\.(?:pem|key|crt|cer|p12|pfx|jks|keystore))$/i;
+const is_outside_link = (repo_root: string, file: string): boolean => {
+  try { return lstatSync(join(repo_root, file)).isSymbolicLink() && !realpathSync(join(repo_root, file)).startsWith(realpathSync(repo_root) + sep); } catch { return true; }
+};
 const MIGRATION = /(^|\/)(?:migrations?|alembic\/versions|db\/migrate)\//;
 /** Module surfaces (#127): tracked own source files that match `include` and not `exclude`, with at least `min_lines` non-blank lines. Tests, generated code, migrations and vendored code are never modules. A path that holds a value is counted, never named. */
 export async function detect_modules(options: { repo_root: string; docs_root: string; cold_root?: string; modules: ModulesConfig; ignore?: string[] }): Promise<{ files: string[]; withheld: number }> {
@@ -126,9 +132,13 @@ export async function detect_modules(options: { repo_root: string; docs_root: st
   const cold_prefix = options.cold_root ? options.cold_root.replace(/^\.\//, '').replace(/\/?$/, '/') : undefined;
   const files: string[] = [];
   let withheld = 0;
+  const slashes = (glob: string): string => glob.replace(/\\/g, '/');
+  const include = modules.include.map((glob) => (glob === '**' ? '**/*' : slashes(glob)));
+  const exclude = modules.exclude.map(slashes);
   for (const file of list_tracked_files(repo_root).sort()) {
     if (file.startsWith(docs_prefix) || (cold_prefix && file.startsWith(cold_prefix)) || NOT_CODE.test(file) || NOT_OWN_CODE.test(file) || TEST_FILE.test(file) || MIGRATION.test(file)) continue;
-    if (!is_ignored(file, modules.include.map((glob) => (glob === '**' ? '**/*' : glob))) || is_ignored(file, [...modules.exclude, ...(options.ignore ?? [])])) continue;
+    if (SENSITIVE_FILE.test(file) || is_outside_link(repo_root, file) || !is_ignored(file, include) || is_ignored(file, exclude)) continue;
+    if (is_ignored(file, options.ignore ?? [])) { withheld++; continue; }
     const text = await read_code_file(repo_root, file);
     if (text === undefined || GENERATED.test(text.split('\n', 8).join('\n')) || text.split('\n').filter((line) => line.trim()).length < modules.min_lines) continue;
     if (has_value_in_path(file)) withheld++;

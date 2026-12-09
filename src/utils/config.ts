@@ -355,7 +355,7 @@ const ignore_entry_schema = z.union([
 export type CoverageIgnore = { path?: string; name?: string; reason?: string };
 /** Opt-in module surfaces (#127): tracked source files matching `include` and not `exclude`, with at least `min_lines` non-blank lines. An invalid block is off (no modules). */
 const modules_config_schema = z
-  .object({ include: z.array(z.string().min(1)).min(1), exclude: z.array(z.string().min(1)).catch([]).default([]), min_lines: z.number().int().min(1).catch(15).default(15) })
+  .object({ include: z.array(z.string().min(1)).min(1), exclude: z.array(z.string().min(1)).default([]), min_lines: z.number().int().min(1).catch(15).default(15) })
   .optional().catch(undefined);
 export type ModulesConfig = NonNullable<z.infer<typeof modules_config_schema>>;
 const coverage_config_schema = z

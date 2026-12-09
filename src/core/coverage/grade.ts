@@ -172,7 +172,7 @@ export function grade_modules(files: string[], docs: DocText[]): GradedModule[] 
   return files.map((file): GradedModule => {
     const stem = (file.split('/').pop() ?? file).replace(/\.[^.]+$/, '').toLowerCase();
     const forms = [file.toLowerCase(), ...(stem ? [`\`${stem}\``] : [])];
-    const cites_file = (doc: DocText): boolean => doc.sources.includes(file) || doc.text.includes(file);
+    const cites_file = (doc: DocText): boolean => doc.sources.includes(file) || new RegExp(`(?<![\\w./-])${file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-]|\\.\\w)`).test(doc.text);
     const cites_folder = (doc: DocText): boolean => doc.sources.some((source) => file.startsWith(source.replace(/\/?$/, '/')));
     const named = prepared.filter((item) => cites_file(item.doc) || cites_folder(item.doc) || forms.some((form) => find_form(item.lower, form, false) >= 0));
     const explainer = named.find((item) => !item.doc.reference && cites_file(item.doc) && (list_sentences(item, forms, false).some(({ rest, list }) => !list && states_purpose(rest, new Set())) || has_named_section(item, forms, false)));

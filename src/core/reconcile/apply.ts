@@ -208,6 +208,8 @@ function find_missing_sources(repo_root: string, sources: string[] = []): string
 
 /** Verdicts that only touch frontmatter metadata; every other verdict is a judgment about the doc. */
 const METADATA_VERDICTS = new Set(['fields', 'phrases']);
+/** The verdicts a generated doc may receive (#122): judgments that write only frontmatter. */
+const GENERATED_REVIEW_VERDICTS = new Set(['verify', 'fields', 'phrases', 'unverifiable']);
 
 /** Build the new file content for a verify/fields/unverifiable entry. */
 function build_edit_doc(raw_text: string, entry: ReviewEntry, today: string, self_paths: string[] = [], extra_sources: string[] = []): string {
@@ -329,10 +331,10 @@ async function build_overview_doc(entry: ReviewEntry, docs_root: string, ledger:
 }
 
 /** create (#113): a new doc from a coverage-miss draft; the path must be a free .md path inside the docs root. The security gate re-runs here because the draft may have been edited. */
-function build_created_doc(entry: ReviewEntry, docs_root: string, secrets_config: Awaited<ReturnType<typeof load_plugin_config>>['reconcile']['secrets']): string {
+function build_created_doc(entry: ReviewEntry, docs_root: string, repo_root: string, secrets_config: Awaited<ReturnType<typeof load_plugin_config>>['reconcile']['secrets']): string {
   const inside = !relative(docs_root, join(docs_root, entry.path)).startsWith('..');
   if (!entry.path.endsWith('.md') || !inside || !entry.draft?.trim()) throw new Error('create needs a .md path inside the docs root and a draft');
-  const found = check_security_gate(entry.draft, entry.path, secrets_config)[0];
+  const found = check_security_gate(entry.draft, entry.path, secrets_config, { citations: { repo_root } })[0];
   if (found) throw new Error(`security gate: ${entry.path}:${found.line} (${found.rule}, ${found.masked})`);
   const { last_verified: _ignored, ...frontmatter } = entry.frontmatter ?? {};
   const own = parse_frontmatter<Record<string, unknown>>(entry.draft).data;
@@ -436,7 +438,11 @@ export async function apply_reviews(options: {
       try {
         // Nothing the review proposes to write may carry a secret.
         validate_no_secrets([...(entry.patch ?? []).map((patch) => patch.new), entry.draft ?? '', entry.pointer?.summary ?? '', ...(entry.phrases ?? []), JSON.stringify(entry.frontmatter ?? {})].join('\n'), entry.path, secrets_config);
-        if (entry.verdict === 'merge') {
+        // #122: a generated doc is written by its generator, a drift guard compares it byte for byte: nothing is written, the ledger keeps the review by content hash
+        if (parse_frontmatter<Record<string, unknown>>(raw_text).data.generated === true && entry.verdict !== 'archive' && entry.verdict !== 'secret') {
+          if (!GENERATED_REVIEW_VERDICTS.has(entry.verdict) || entry.patch?.length || entry.phrases?.length || Object.keys(entry.frontmatter ?? {}).length) throw new Error('generated: true doc: hewtd never writes into it, regenerate it from its source instead');
+          detail = 'generated doc: nothing written, the review is kept in the ledger';
+        } else if (entry.verdict === 'merge') {
           const body = parse_frontmatter(raw_text).content;
           if (!entry.section || !extract_heading_anchors(body).has(entry.section)) throw new Error(`section #${entry.section ?? ''} not found in ${entry.path}`);
           if (!entry.patch?.length) throw new Error('merge needs a patch');
@@ -450,7 +456,7 @@ export async function apply_reviews(options: {
           merged_ids.add(entry.id ?? entry.path);
         } else if (entry.verdict === 'create') {
           await mkdir(dirname(abs_path), { recursive: true });
-          await writeFile(abs_path, build_created_doc(entry, docs_root, secrets_config), 'utf-8');
+          await writeFile(abs_path, build_created_doc(entry, docs_root, repo_root, secrets_config), 'utf-8');
           touched.add(abs_path);
         } else if (entry.verdict === 'overview') {
           await writeFile(abs_path, await build_overview_doc(entry, docs_root, ledger), 'utf-8');

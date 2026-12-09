@@ -67,6 +67,7 @@ hewtd hooks uninstall       # removes exactly that block (byte-exact)
   uncommitted changes, or was committed after its `last_verified` day (a same-day edit is not caught).
   `hooks install` upgrades an older block of ours in place; `uninstall` removes either version.
   Since 3.3.0 it also adds marked `post-merge` and `post-checkout` blocks running `hewtd graph --quiet` (never fails git, skips single-file checkouts). Since 3.4.0 the call runs in the background, `(npx --no-install hewtd graph --quiet || true) >/dev/null 2>&1 </dev/null &`, so git returns at once; the redirects sit on the subshell, or git would still wait for its output. Only a graph block hewtd wrote (3.3.0) is upgraded in place; a block you edited is left alone.
+- 3.9.0 (#131): the block also runs `hewtd guard --staged --hook || [ $? -ne 3 ] || exit 1`: a staged doc deletion outside `archive/` and a staged generated INDEX/REGISTRY that is not a fresh render of the staged tree. It warns; `reconcile.require_guard: true` blocks. Details in [enforcement.md](./enforcement.md#outside-claude-code-hewtd-guard---staged-390-131). `hooks install` upgrades an older block in place.
 - The hook fails closed: if `hewtd` cannot run (not installed), the commit is
   refused; uninstall the hook to bypass it deliberately.
 - Baseline entries need a fingerprint and a reason; others are ignored with a warning.

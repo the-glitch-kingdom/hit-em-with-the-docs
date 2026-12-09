@@ -140,7 +140,7 @@ function check_hook(options: UpgradeCheckOptions, notes: UpgradeNotes, crossed: 
       if (state === 'custom-background') return { id, status: 'ok', title: `${name} block is your own and runs in the background (${shown})`, detail: ['left as it is; --fix and `hewtd hooks install` never rewrite it'], fixable: false };
       if (state === 'custom-foreground') return { id, status: 'action', fixable: false, title: `${name} block is your own and runs in the foreground (${shown})`, detail: ['git waits for it: a graph rebuild can take minutes. Background it, for example:', ...block.trimEnd().split('\n').map((line) => `  ${line}`), 'hewtd never rewrites a block you edited'] };
     }
-    return { id, status: 'action', fixable: true, title: `${name} block is out of date (${shown})`, detail: [...hook_note.map(String), '`hewtd hooks install` (or --fix) upgrades it in place'] };
+    return { id, status: 'action', fixable: true, title: `${name} block is out of date (${shown})`, detail: [...hook_note.map(String), ...(!is_graph && !current.includes('hewtd guard --staged') ? ['the block lacks the staged lifecycle guard line (`hewtd guard --staged`, #131)'] : []), '`hewtd hooks install` (or --fix) upgrades it in place'] };
   }
   // eslint-disable-next-line id-denylist -- child_process option name
   const custom = spawnSync('git', ['config', '--type=path', 'core.hooksPath'], { cwd: options.repo_root, encoding: 'utf8' }).stdout.trim();

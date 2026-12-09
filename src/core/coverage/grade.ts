@@ -28,8 +28,19 @@ const GENERIC_KINDS = new Set<SurfaceKind>(['ci-job', 'cli-command', 'ci-workflo
 interface Prepared { doc: DocText; lines: string[]; lower: string; archived: boolean }
 const prepare = (doc: DocText): Prepared => ({ doc, lines: doc.text.toLowerCase().split('\n'), lower: doc.text.toLowerCase(), archived: /(^|\/)archive\//.test(doc.path) });
 
-/** The spellings of a name a doc may use: the literal, and for identifiers the split forms. Lower case. */
+/** A route written in full: its router prefix and its local path (`/api/v1/items` + `/{item_id}`), no trailing slash (#124). Lower case. */
+function build_route(prefix: string, path: string): string {
+  return (prefix.replace(/\/+$/, '') + (path.startsWith('/') ? path : `/${path}`)).replace(/\/+$/, '').toLowerCase();
+}
+
+/** The spellings of a surface a doc may use: its name's, and for a route under a prefix, the full path too. */
 function list_forms(surface: Surface): string[] {
+  const forms = list_name_forms(surface);
+  return surface.kind === 'http-route' && surface.prefix ? [...forms, build_route(surface.prefix, surface.name)] : forms;
+}
+
+/** The spellings of a name a doc may use: the literal, and for identifiers the split forms. Lower case. */
+function list_name_forms(surface: Surface): string[] {
   const literal = surface.name.toLowerCase();
   if (is_unusable_name(literal)) return [`\`${literal}\``]; // too short or too common to be a word in prose
   const words = surface.name.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[\s_.-]+/).filter(Boolean);

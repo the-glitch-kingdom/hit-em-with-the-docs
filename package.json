@@ -1,6 +1,6 @@
 {
   "name": "@theglitchking/hit-em-with-the-docs",
-  "version": "3.8.0",
+  "version": "3.9.0",
   "description": "Self-managing documentation system with hierarchical structure, intelligent automation, pattern discovery, and agent orchestration",
   "type": "module",
   "main": "dist/cli/index.js",
@@ -49,7 +49,7 @@
     "lint:naming": "eslint src --ext .ts -c .eslintrc.naming.json",
     "format": "prettier --write \"src/**/*.ts\"",
     "typecheck": "tsc --noEmit",
-    "gate:gaps": "npm run build && node scripts/gate-gaps.mjs",
+    "gate:gaps": "npm run build && node scripts/gate-gaps.mjs && node scripts/gate-gaps-parity.mjs",
     "gate:coverage": "npm run build && node scripts/gate-coverage.mjs",
     "prepublishOnly": "npm run build:all && npm run gate:gaps && npm run gate:coverage && npm run test && bash scripts/validate-version.sh",
     "postinstall": "node scripts/link-skills.js",
@@ -91,10 +91,10 @@
     "chalk": "^5.3.0",
     "commander": "^12.1.0",
     "fast-levenshtein": "^3.0.0",
-    "glob": "^13.0.0",
+    "glob": "^14.0.9",
     "gray-matter": "^4.0.3",
     "yaml": "^2.6.1",
-    "zod": "^3.24.1"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@actions/core": "^1.11.1",

@@ -86,6 +86,8 @@ rows and let the indexer own the file.** If you find yourself wanting to add a
 row by hand, that is a signal the document is being excluded — work the
 diagnostic ladder below instead.
 
+**Domain links (3.9.0, #132).** The root `INDEX.md` table links each domain by the anchor of the heading written for it (the domain name, slugged the way link-check slugs it, with `-1` suffixes for duplicates), not by the domain id. A custom domain `{id: codebase, name: "Codebase guide"}` links `#codebase-guide`. Built-in domains render the same bytes as before.
+
 ## Generated marker, Purpose column, reports directory (2.12.0)
 
 Every generated file (root and domain `INDEX.md` and `REGISTRY.md`, the facts,

@@ -1,5 +1,6 @@
 import { type Domain } from '../core/domains/constants.js';
 import { get_all_domains, get_domain_definition } from '../core/domains/registry.js';
+import { format_slug } from '../core/links/anchors.js';
 import { format_date } from '../core/metadata/generator.js';
 
 export interface IndexEntry {
@@ -45,11 +46,19 @@ purpose: Navigation hub for all documentation
 |--------|-----------|-------------|
 `;
 
+  // Link the heading each section is written under (#132): link-check's slugs, with its duplicate suffixes; the two headings above come first
+  const seen = new Map([['documentation-index', 1], ['overview', 1]]);
+  const anchor_of = (name: string): string => {
+    const base = format_slug(name);
+    const count = seen.get(base) ?? 0;
+    seen.set(base, count + 1);
+    return count === 0 ? base : `${base}-${count}`;
+  };
   // Add domain rows
   for (const domain of get_all_domains()) {
     const definition = get_domain_definition(domain);
     const count = entries?.[domain]?.length ?? 0;
-    content += `| [${definition.name}](#${domain}) | ${count} | ${definition.description} |\n`;
+    content += `| [${definition.name}](#${anchor_of(definition.name)}) | ${count} | ${definition.description} |\n`;
   }
 
   content += `\n---\n\n`;

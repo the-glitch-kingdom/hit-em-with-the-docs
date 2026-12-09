@@ -4,8 +4,9 @@
  */
 import { relative } from 'path';
 import { GENERATED, NOT_CODE, list_tracked_files, read_code_file } from '../locate.js';
-import { find_value_in_name, has_key_token } from '../../security/gate.js';
+import { find_block_lines, find_value_in_name, has_key_token } from '../../security/gate.js';
 import { SURFACE_DETECTORS, WITHHELD_PATH, placeholder_name, type Surface } from './detectors.js';
+import { extract_router_facts, has_router_syntax, resolve_route_prefixes, type RouterFacts } from './prefixes.js';
 
 export { SURFACE_DETECTORS, KIND_LABEL, WITHHELD_PATH, placeholder_name, type Surface, type SurfaceKind, type SurfaceDetector } from './detectors.js';
 
@@ -38,9 +39,12 @@ function screen_name(surface: Surface): Surface {
   if (surface.file.split('/').some((segment) => find_value_in_name(segment, undefined, ['hostname']) || find_value_in_name(segment.replace(/\.[^.]+$/, ''), undefined, ['hostname']))) {
     return { kind: surface.kind, name: placeholder_name(surface.kind, WITHHELD_PATH, surface.line), file: WITHHELD_PATH, line: surface.line, source_kind: surface.source_kind, placeholder: true, path_withheld: true };
   }
-  const name = surface.kind === 'http-route' ? surface.name.replace(/[?#].*$/, '').split('/').map((segment) => (is_opaque_segment(segment) ? ':param' : segment)).join('/') : surface.name;
-  if (!find_value_in_name(name)) return { ...surface, name };
-  const { value: _value, ...rest } = surface;
+  const clean_route = (path: string): string => path.replace(/[?#].*$/, '').split('/').map((segment) => (is_opaque_segment(segment) ? ':param' : segment)).join('/');
+  const name = surface.kind === 'http-route' ? clean_route(surface.name) : surface.name;
+  // the prefix passes the same screen as the path (#124): a value in it, alone or joined to the path, withholds the surface exactly as one in the path would
+  const prefix = surface.prefix === undefined ? undefined : clean_route(surface.prefix);
+  if (!find_value_in_name(name) && (prefix === undefined || (!find_value_in_name(prefix) && !find_value_in_name(prefix + name)))) return { ...surface, name, ...(prefix !== undefined && { prefix }) };
+  const { value: _value, prefix: _prefix, ...rest } = surface;
   return { ...rest, name: placeholder_name(surface.kind, surface.file, surface.line), placeholder: true };
 }
 
@@ -56,6 +60,13 @@ export function find_surface_names(file: string, lines: string[]): Map<number, s
   }
   return names;
 }
+
+// route text in prose (#125): a line whose first text is a line comment, `#` for these languages and `//` for the rest
+const HASH_COMMENT_FILE = /\.(?:py|pyi|rb|sh|bash|zsh)$/;
+const is_comment_line = (file: string, text: string): boolean => (HASH_COMMENT_FILE.test(file) ? /^\s*#/ : /^\s*\/\//).test(text);
+
+// a file that mounts or declares a router, though it holds no route itself
+const ROUTER_SYNTAX = /include_router|APIRouter|\.use\(|Router\(/;
 
 /** An ignore entry is a path prefix, or a glob (`*` within a folder, `**` across folders). */
 export function is_ignored(file: string, ignore: string[]): boolean {
@@ -73,17 +84,32 @@ export async function detect_surfaces(options: { repo_root: string; docs_root: s
   const cold_prefix = options.cold_root ? options.cold_root.replace(/^\.\//, '').replace(/\/?$/, '/') : undefined;
   const seen = new Set<string>();
   const surfaces: Surface[] = [];
-  for (const file of list_tracked_files(repo_root).sort()) {
+  // surfaces wait unscreened until every file is read: a route's prefix may be mounted in another file (#124)
+  const found: Surface[] = [];
+  const router_facts: RouterFacts[] = [];
+  const tracked_files = list_tracked_files(repo_root).sort();
+  for (const file of tracked_files) {
     if (file.startsWith(docs_prefix) || (cold_prefix && file.startsWith(cold_prefix)) || NOT_CODE.test(file) || NOT_OWN_CODE.test(file) || TEST_FILE.test(file) || is_ignored(file, options.ignore ?? [])) continue;
     const detectors = SURFACE_DETECTORS.filter((detector) => detector.applies(file));
     if (!detectors.length) continue;
     const text = await read_code_file(repo_root, file);
     if (text === undefined || GENERATED.test(text.split('\n', 8).join('\n'))) continue;
     const lines = text.split('\n');
-    for (const surface of detectors.flatMap((detector) => detector.detect(file, lines)).map(screen_name)) {
-      const key = `${surface.kind}\0${surface.name}\0${file}\0${surface.line}`;
-      if (!seen.has(key)) { seen.add(key); surfaces.push(surface); }
+    // a route in a docstring, block comment or line comment is documentation, not a route the file serves; a file the lexer gives up on marks nothing (today's behaviour)
+    const prose = find_block_lines(text, file);
+    const is_prose_route = (surface: Surface): boolean => surface.kind === 'http-route' && (prose.has(surface.line - 1) || is_comment_line(file, lines[surface.line - 1] ?? ''));
+    const own = detectors.flatMap((detector) => detector.detect(file, lines)).filter((surface) => !is_prose_route(surface));
+    found.push(...own);
+    if (has_router_syntax(file) && (own.some((surface) => surface.kind === 'http-route') || ROUTER_SYNTAX.test(text))) {
+      router_facts.push(extract_router_facts(file, lines, own.filter((surface) => surface.kind === 'http-route').map((surface) => surface.line), (index) => prose.has(index) || is_comment_line(file, lines[index] ?? '')));
     }
+  }
+  const prefixes = resolve_route_prefixes(router_facts, new Set(tracked_files));
+  for (const item of found) {
+    const prefix = item.kind === 'http-route' ? prefixes.get(`${item.file}\0${item.line}`) : undefined;
+    const surface = screen_name(prefix === undefined ? item : { ...item, prefix });
+    const key = `${surface.kind}\0${surface.name}\0${item.file}\0${surface.line}`;
+    if (!seen.has(key)) { seen.add(key); surfaces.push(surface); }
   }
   return surfaces;
 }

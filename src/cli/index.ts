@@ -146,6 +146,46 @@ program
     process.exit(result.success ? 0 : 1);
   });
 
+// Guard command: the lifecycle guard's staged checks, for the pre-commit hook (#131)
+program
+  .command('guard')
+  .description('Lifecycle guard on what is staged: a doc deleted outside archive/, a generated INDEX/REGISTRY that is not a fresh render. Warns; exit 1 only with reconcile.require_guard')
+  .option('-p, --docs-path <path>', 'Documentation path', '.documentation')
+  .option('--staged', 'Check the staged changes (required)', false)
+  .option('--hook', 'Exit 3, not 1, when blocking, so the pre-commit block can tell it from an older hewtd that has no guard command', false)
+  .addHelpText('after', `
+Run it as:  hewtd guard --staged [--hook]   (the pre-commit block installed by hewtd hooks install)
+  flags      a staged deletion of a doc outside archive/ (a rename or move into archive/ passes), and
+             a staged generated INDEX.md or REGISTRY.md that differs from a fresh render of the staged tree
+  default    warns and exits 0; reconcile.require_guard: true blocks (exit 1, or exit 3 with --hook,
+             so an older hewtd that has no guard command, which exits 1, never blocks a commit)
+  off        enforcement.block_doc_deletion / enforcement.block_index_edits set to false
+  errors     an error inside the check warns and exits 0; it never breaks a commit
+
+Full guide: docs/enforcement.md`)
+  .action(async (options) => {
+    if (!options.staged) { logger.error('nothing to do: pass --staged'); process.exitCode = 1; return; }
+    try {
+      const { load_plugin_config } = await import('../utils/config.js');
+      const { resolve_git_top: project_root_of } = await import('../core/reconcile/outside.js');
+      const { check_staged_guard } = await import('../core/enforce/staged.js');
+      const { DEFAULT_ENFORCEMENT } = await import('../core/enforce/guard.js');
+      const docs_root = resolve(process.cwd(), options.docsPath);
+      const repo_root = project_root_of(docs_root);
+      const config = await load_plugin_config(repo_root);
+      const policy = { blockIndexEdits: config.enforcement.block_index_edits ?? DEFAULT_ENFORCEMENT.blockIndexEdits, blockDocDeletion: config.enforcement.block_doc_deletion ?? DEFAULT_ENFORCEMENT.blockDocDeletion };
+      const found = await check_staged_guard(repo_root, docs_root, policy);
+      if (!found.deleted_docs.length && !found.stale_indexes.length) return;
+      const shown = (paths: string[]) => paths.slice(0, 10).join(', ') + (paths.length > 10 ? `, +${paths.length - 10} more` : '');
+      if (found.deleted_docs.length) logger.warn(`${found.deleted_docs.length} doc(s) deleted outside archive/: ${shown(found.deleted_docs)}. \`hewtd archive <file>\` retires a doc, reversibly.`);
+      if (found.stale_indexes.length) logger.warn(`${found.stale_indexes.length} generated index file(s) differ from a fresh render of the staged tree: ${shown(found.stale_indexes)}. Run \`hewtd index\` and stage the result; never hand-edit them.`);
+      if (config.reconcile.require_guard) {
+        logger.error('Blocked: reconcile.require_guard is true. Fix the above, or set it to false to only warn.');
+        process.exitCode = options.hook ? 3 : 1;
+      }
+    } catch (error) { logger.warn(`guard --staged skipped: ${(error as Error).message}`); } // never break a commit on our own failure
+  });
+
 // Index command
 program
   .command('index')
@@ -1213,6 +1253,16 @@ Config (.claude/hit-em-with-the-docs.json):
   coverage.ignore        path prefixes, globs or { "name", "reason" } held on purpose
   targets.code_coverage  opt-in advisory row in hewtd audit ({ "min", "reason" })
 
+What is skipped and how names match (details: docs/coverage.md, "What is skipped and how names match"):
+  skipped            docs with "generated: true" never count; generated code files (first lines say
+                     @generated, do not edit, auto-generated) are not scanned; a route in a docstring
+                     or comment is not a surface
+  backticks          a single-word ci-job, ci-workflow or cli-command name (build, gate, full) counts
+                     in a doc only inside backticks
+  route prefix       a route is named by its local path, by its router prefix + path, or by the
+                     method + full path (FastAPI APIRouter/include_router, Express app.use)
+  unnamed            a surface whose name held a value is listed by kind and file:line, never graded
+
 Never overwrites a doc and never edits the knowledge base. Full guide: docs/coverage.md`)
   .action(async (options) => {
     try {
@@ -1300,6 +1350,16 @@ Search gaps (--gaps <file>):
   Blind entries are drafted only with --include-blind (that spoils the blind set for measurement).
   A security check goes to needs_human (kind and file:line only); a facet that touches a value
   (credential, host, id, URL, option argument, env default) is withheld and only counted.
+
+Fed in both input forms, gaps.v1 and the question-set JSONL reach the same targets. A value-only facet is
+  withheld from output but still ranks a doc that holds it (3.9.0, #130).
+
+3.9.0 notes:
+  generated docs   --apply writes nothing into a doc with "generated: true" (verify, fields, phrases
+                   and unverifiable only record the review in the ledger); a patch, rewrite, merge,
+                   overview, pointer or create verdict on one errors: regenerate it instead (#122)
+  citations        a file.ext:N citation (backend/app/x.py:123) in doc or draft text is not a host and
+                   port when the path has a "/" or the file exists; db.internal:5432 stays blocked (#129)
 
 Full guides: docs/reconcile.md, docs/gaps-format.md`)
   .action(async (scope: string[], options, command: Command) => {

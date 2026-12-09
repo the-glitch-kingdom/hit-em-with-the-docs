@@ -23,6 +23,7 @@ Each item prints `[ok]`, `[info]` or `[action]` (needs a human). `(--fix)` marks
 | Config keys | keys new since your last check that are not set in `.claude/hit-em-with-the-docs.json`, with defaults; changed defaults |
 | Graph hooks | the `post-merge` / `post-checkout` blocks (`hewtd graph --quiet`, backgrounded since 3.4.0) missing or out of date; custom `core.hooksPath` prints the lines (3.3.0). Only a block hewtd wrote is upgraded: one you edited is `[ok]` when it runs in the background and `[action]` (never rewritten) when it runs in the foreground |
 | Pre-commit hook | the hewtd block missing or out of date. With a custom `core.hooksPath` the exact lines to add are printed |
+| Guard line (3.9.0) | a pre-commit block without `hewtd guard --staged --hook` gets a detail line; `--fix` (or `hewtd hooks install`) replaces the block in place. See [enforcement.md](./enforcement.md) |
 | Skill symlinks | `.claude/skills/` links that are missing or do not point at the installed package |
 | Doc template | a repo `doc.template.md` that differs from `templates/doc.template.md` (never overwritten) |
 | Frontmatter schema | a `vault.schema.yml` that disagrees with hewtd's frontmatter contract |

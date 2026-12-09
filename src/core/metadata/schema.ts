@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import '../../utils/zod-messages.js';
 import {
   TIERS,
   LIFECYCLE_TRACKED_TIERS,
@@ -39,12 +40,15 @@ import {
 
 // ----- Core schema groups (existing 22-field surface) -----
 
+const audience_schema = z.array(z.enum(['all', 'developers', 'devops', 'admin']));
+const tags_schema = z.array(z.string());
+
 const core_identity_schema = z.object({
   title: z.string().min(1, 'Title is required'),
   tier: z.enum(TIERS as unknown as [Tier, ...Tier[]]),
   domains: z.array(z.string()).min(1, 'At least one domain is required'),
-  audience: z.array(z.enum(['all', 'developers', 'devops', 'admin'])).default(['all']),
-  tags: z.array(z.string()).default([]),
+  audience: audience_schema.default(['all']),
+  tags: tags_schema.default([]),
 });
 
 
@@ -86,13 +90,10 @@ export const DOC_KIND_VALUES = ['overview'] as const;
 const discovery_schema = z.object({
   kind: z
     .enum(DOC_KIND_VALUES, {
-      // eslint-disable-next-line @typescript-eslint/naming-convention -- zod option name
-      errorMap: (issue, context) => ({
-        message:
-          issue.code === 'invalid_enum_value'
-            ? `Invalid kind "${String(context.data)}". Allowed values: ${DOC_KIND_VALUES.join(', ')}`
-            : context.defaultError,
-      }),
+      error: (issue) =>
+        issue.code === 'invalid_value'
+          ? `Invalid kind "${String(issue.input)}". Allowed values: ${DOC_KIND_VALUES.join(', ')}`
+          : undefined,
     })
     .optional(),
   purpose: z.string().optional(),
@@ -306,12 +307,12 @@ export const metadata_schema = _base_merged_schema
     message: 'version is required unless tier is plan, fact, incident-narrative, or incident-facts',
     path: ['version'],
   })
-  .refine(refine_status_enum, () => ({
-    message:
+  .refine(refine_status_enum, {
+    error: () =>
       `status must be one of ${get_status_values().join('|')} for non-lifecycle-tracked ` +
       `tiers (declare extra values in .claude/hit-em-with-the-docs.json "status")`,
     path: ['status'],
-  }))
+  })
   .refine(refine_fact_requirements, {
     message: format_knowledge_base_error(
       KB_ERROR_CODES.FACT_MISSING_ID,
@@ -348,7 +349,10 @@ export type DocumentMetadata = z.infer<typeof metadata_schema>;
  * Built from the un-refined base so every field is optional regardless of
  * tier — used by `hewtd fix` to identify incomplete docs.
  */
-export const partial_metadata_schema = _base_merged_schema.partial();
+// zod 4 fills a default inside .partial(); zod 3 did not, and a partial check must not invent audience/tags.
+export const partial_metadata_schema = _base_merged_schema
+  .partial()
+  .extend({ audience: audience_schema.optional(), tags: tags_schema.optional() });
 export type PartialDocumentMetadata = z.infer<typeof partial_metadata_schema>;
 
 /**
@@ -452,7 +456,7 @@ export function validate_metadata(data: unknown): {
     return { valid: true, errors: [], data: result.data };
   }
 
-  const errors = result.error.errors.map(
+  const errors = result.error.issues.map(
     (error) => `${error.path.join('.')}: ${error.message}`
   );
 
@@ -695,7 +699,7 @@ export function validate_partial_metadata(data: unknown): {
     return { valid: true, errors: [], data: result.data };
   }
 
-  const errors = result.error.errors.map(
+  const errors = result.error.issues.map(
     (error) => `${error.path.join('.')}: ${error.message}`
   );
 

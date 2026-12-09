@@ -197,5 +197,20 @@
     ],
     "hook_block": null,
     "template_changes": null
+  },
+  "3.9.0": {
+    "summary": "Fixes for the ten open bug and dependency issues after 3.8.0. New optional config reconcile.require_guard and the new command hewtd guard --staged; glob ^14 and zod ^4.",
+    "config_keys": [
+      {"key": "reconcile.require_guard", "default": false, "note": "hewtd guard --staged (#131): false warns on a staged doc deletion outside archive/ or a stale generated INDEX/REGISTRY; true blocks the commit."}
+    ],
+    "changed_defaults": [],
+    "behaviour_changes": [
+      {"issue": 122, "note": "reconcile --apply writes nothing into a generated: true doc; the ledger keeps the review. Content verdicts, and fields/phrases verdicts carrying values, error with 'regenerate it'.", "patterns": ["reconcile\\b.*--apply"]},
+      {"issue": 129, "note": "A path/file.ext:N citation in doc and draft text is no longer blocked as a host and port.", "patterns": ["reconcile\\b", "\\bcoverage\\b"]},
+      {"issue": 130, "note": "reconcile --gaps: a doc holding a withheld value facet can be the extend target again; the question-set and gaps.v1 forms reach the same targets.", "patterns": ["reconcile\\b.*--gaps"]},
+      {"issue": 126, "note": "hewtd coverage: placeholder-named surfaces are listed as unnamed with file:line, outside the ratio; --json gains an unnamed key. Routes in docstrings and comments are skipped (#125); routes carry their router prefix (#124).", "patterns": ["\\bcoverage\\b"]}
+    ],
+    "hook_block": "The pre-commit block adds `hewtd guard --staged --hook` (#131). `hewtd hooks install` or `upgrade-check --fix` upgrades the block in place; a block you edited is left alone.",
+    "template_changes": null
   }
 }

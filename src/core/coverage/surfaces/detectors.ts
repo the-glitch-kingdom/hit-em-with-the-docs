@@ -6,7 +6,7 @@
 import { has_key_token, is_constant_value, is_stateable_constant, is_value_name } from '../../security/gate.js';
 
 export type SurfaceKind = 'scheduled-job' | 'alert-rule' | 'http-route' | 'cli-command' | 'cli-flag' | 'ci-workflow' | 'ci-job' | 'background-task' | 'constant' | 'config-key';
-export interface Surface { kind: SurfaceKind; name: string; file: string; line: number; source_kind: string; /** Constants only, and only when stateable. */ value?: string; /** The name was withheld (it held a value): it is `<kind label> at file:line` and the surface is matched by position. */ placeholder?: boolean; /** The file path held a value: `file` is WITHHELD_PATH and the surface is only listed for a human. */ path_withheld?: boolean }
+export interface Surface { kind: SurfaceKind; name: string; file: string; line: number; source_kind: string; /** A route only: the router prefix the code mounts it under (#124), when it resolves; `name` stays the path as the decorator writes it. */ prefix?: string; /** Constants only, and only when stateable. */ value?: string; /** The name was withheld (it held a value): it is `<kind label> at file:line` and the surface is matched by position. */ placeholder?: boolean; /** The file path held a value: `file` is WITHHELD_PATH and the surface is only listed for a human. */ path_withheld?: boolean }
 export interface SurfaceDetector { id: string; applies: (file: string) => boolean; detect: (file: string, lines: string[]) => Surface[] }
 
 const CODE = /\.(?:ts|tsx|js|jsx|mjs|cjs|py|rb|go|rs|java|kt|cs|php|sh)$/;
@@ -138,7 +138,7 @@ export const STOP_WORDS = new Set('a an and are as at be but by do for from has 
 export const is_unusable_name = (name: string): boolean => name.length < 2 || STOP_WORDS.has(name.toLowerCase());
 
 /** Python decorators and calls span lines: the text from line `from` to the closing parenthesis (at most 8 lines). */
-function read_call(lines: string[], from: number): string {
+export function read_call(lines: string[], from: number): string {
   let depth = 0;
   let text = '';
   for (let i = from; i < Math.min(lines.length, from + 8); i++) {

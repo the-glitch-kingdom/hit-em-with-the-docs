@@ -112,6 +112,31 @@ Both default to `true`. Set either to `false` to disable that rule; the other
 stays active. This is a decision for the human who owns the repo — not something
 an agent should do to get past a denial.
 
+## Outside Claude Code: `hewtd guard --staged` (3.9.0, #131)
+
+The PreToolUse guard only runs inside a plugin session. Scripts, CI, scheduled agents, other editors and a
+plain `git rm` bypass it, so the same two rules also run on what is staged, as a line in the pre-commit
+block (`hewtd hooks install`; an older block is reported by `hewtd upgrade-check` and upgraded in place):
+
+```
+hewtd guard --staged [--hook]
+```
+
+- A staged deletion of a `.md` doc under the docs root outside `archive/` is flagged. A rename into
+  `archive/` is not, nor a delete plus an add under `archive/` whose `archived_from` names the deleted doc
+  (what `hewtd archive` looks like to git when it stamps the file). An unrelated same-named add is a deletion.
+- A staged generated INDEX.md or REGISTRY.md that differs from a fresh render of the STAGED tree (the
+  working tree is ignored; the generator's date stamp is not compared) is flagged. A doc with no
+  `last_updated` shows the render date in its index row, so an index rendered on an earlier day can be
+  flagged; run `hewtd index` and stage the result (give such docs `last_updated` to stop it).
+- It warns and exits 0 by default. `reconcile.require_guard: true` makes it block: exit 1, or exit 3 with
+  `--hook`. The hook line is `hewtd guard --staged --hook || [ $? -ne 3 ] || exit 1`, so an older hewtd that
+  has no `guard` command (it exits 1) never blocks a commit; only this command's own block does.
+- Config: `reconcile.require_guard` (default `false`) is the blocking switch, beside `reconcile.require_review`.
+- `enforcement.block_doc_deletion` and `enforcement.block_index_edits` set to `false` switch the matching
+  check off. Each check runs only when a matching file is staged; the index render (a checkout of the staged
+  docs tree into a scratch dir) only when an index is staged. An error inside the check warns and exits 0.
+
 ## 2. The session brief (awareness)
 
 A second `SessionStart` hook injects a compact description of how the tree works

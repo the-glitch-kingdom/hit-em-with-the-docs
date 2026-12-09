@@ -40,7 +40,9 @@ function resolve_header_path(header_text: string): string {
 
 export const START = '# >>> hewtd secrets >>>';
 const END = '# <<< hewtd secrets <<<';
-export const BLOCK = `${START}\nnpx --no-install hewtd secrets --staged || exit 1\nnpx --no-install hewtd reconcile --changed --check --cached || exit 1\n${END}\n`;
+/** Exit 3 is guard's blocking code under --hook; an older hewtd has no `guard` command and exits 1 (or 127), which must not block a commit (#131). */
+export const GUARD_LINE = 'npx --no-install hewtd guard --staged --hook || [ $? -ne 3 ] || exit 1';
+export const BLOCK = `${START}\nnpx --no-install hewtd secrets --staged || exit 1\nnpx --no-install hewtd reconcile --changed --check --cached || exit 1\n${GUARD_LINE}\n${END}\n`;
 export const GRAPH_START = '# >>> hewtd graph >>>';
 const GRAPH_END = '# <<< hewtd graph <<<';
 /**

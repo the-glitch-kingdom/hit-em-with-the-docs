@@ -6,7 +6,7 @@
 import { readFile } from 'fs/promises';
 import { join } from 'path';
 import type { PluginConfig } from '../../utils/config.js';
-import { load_doc_texts, resolve_decision, type Decision } from './decide.js';
+import { load_doc_texts, resolve_decision, type Decision, type DocText } from './decide.js';
 import { build_drafts, find_check_line, type DraftResult } from './draft.js';
 import { locate_facets, type LocateResult } from './locate.js';
 import { add_generated_references, find_declared_files, merge_decisions, type MergeOptions, type Proposal } from './merge.js';
@@ -102,7 +102,10 @@ export async function plan_coverage_misses(options: { repo_root: string; docs_ro
   // a facet that is only a value is taken out before anything reads it: it is counted, never matched, located, merged on or named
   const decisions = misses.map((miss) => {
     const withheld = [...new Set(miss.facets.filter((facet) => value_facets.has(facet)))];
-    const decision = resolve_decision({ ...miss, facets: miss.facets.filter((facet) => !value_facets.has(facet)), withheld: withheld.length }, located, docs);
+    // #130: a withheld facet still ranks the docs (does a doc already hold it?); only a count of matches leaves this closure
+    const withheld_regexes = withheld.map((facet) => compile_facet(facet).regex).filter((regex): regex is RegExp => !!regex);
+    const holds_withheld = (doc: DocText): number => (withheld_regexes.length ? match_facets(withheld_regexes, doc.text.split('\n'), 1).filter((found) => found?.length).length : 0);
+    const decision = resolve_decision({ ...miss, facets: miss.facets.filter((facet) => !value_facets.has(facet)), withheld: withheld.length }, located, docs, holds_withheld);
     return { ...decision, withheld_sources: withheld.flatMap((facet) => located.code.get(facet) ?? []) };
   });
   // blind misses never share a proposal with others: a blind-only proposal can then be skipped whole

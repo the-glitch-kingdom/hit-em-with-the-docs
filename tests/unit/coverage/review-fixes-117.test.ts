@@ -77,7 +77,9 @@ describe('finding 1: a URL command never names a job', () => {
     const report = await run_coverage({ repo_root: repo, docs_root: join(repo, '.documentation'), config: plugin_config_schema.parse({}), today: '2026-11-15' });
     const json = JSON.stringify(report);
     for (const value of [pass, token, host, ip, akia, account]) expect(json).not.toContain(value);
-    expect(json).toContain('scheduled job at deploy/crontab:1');
+    // #126: a placeholder is reported by kind and file:line only, never by its placeholder name
+    expect(json).not.toContain('scheduled job at');
+    expect(report.unnamed.entries).toContainEqual({ kind: 'scheduled-job', file: 'deploy/crontab', line: 1 });
   });
 });
 
@@ -90,10 +92,10 @@ describe('finding 2: every name passes the gate', () => {
   it('id and key shaped route segments become :param; the placeholder carries no value', () => {
     expect(names('express-route', 'src/server.ts')).toEqual(['/hook/:param', '/orders', '/tenant/:param/x', '/users/:id']);
   });
-  it('a placeholder is a surface the facet finds by position, not by value', async () => {
+  it('a placeholder is not graded: it is unnamed, by position and never by value (#126)', async () => {
     const report = await run_coverage({ repo_root: repo, docs_root: join(repo, '.documentation'), config: plugin_config_schema.parse({}), today: '2026-11-15' });
-    const placeholder = report.surfaces.find((s) => s.name === 'scheduled job at deploy/cron.yaml:12');
-    expect(placeholder?.placeholder).toBe(true);
+    expect(report.surfaces.some((s) => s.placeholder)).toBe(false);
+    expect(report.unnamed.entries).toContainEqual({ kind: 'scheduled-job', file: 'deploy/cron.yaml', line: 12 });
     expect(JSON.stringify(report.plan?.drafts)).not.toContain('prod');
   });
 });
@@ -122,10 +124,10 @@ describe('finding 5: vendored and archived code is skipped by default', () => {
   });
 });
 
-describe('a placeholder surface is drafted by position', () => {
-  it('the judge is pointed at the surface line, also for a two-digit line', async () => {
+describe('a placeholder surface is reported by position, not drafted (#126)', () => {
+  it('it is listed at its file:line, also for a two-digit line, and no draft is made for it', async () => {
     const report = await run_coverage({ repo_root: repo, docs_root: join(repo, '.documentation'), config: plugin_config_schema.parse({}), today: '2026-11-15' });
-    const entries = JSON.stringify(report.plan?.drafts.entries);
-    expect(entries).toContain('deploy/cron.yaml:12');
+    expect(report.unnamed.entries.map((entry) => `${entry.file}:${entry.line}`)).toContain('deploy/cron.yaml:12');
+    expect(JSON.stringify(report.plan?.drafts.entries)).not.toContain('deploy/cron.yaml:12');
   });
 });

@@ -135,6 +135,52 @@
    "draft": "judge"
   },
   {
+   "id": "route-prefix-same-file",
+   "kind": "http-route",
+   "name": "/{invoice_id}",
+   "file": "app/invoices.py",
+   "line": 6,
+   "grade": "explained",
+   "outcome": "none",
+   "draft": "none"
+  },
+  {
+   "id": "route-prefix-cross-file",
+   "kind": "http-route",
+   "name": "/{refund_id}/approve",
+   "file": "app/refunds.py",
+   "line": 6,
+   "grade": "explained",
+   "outcome": "none",
+   "draft": "none"
+  },
+  {
+   "id": "route-after-docstring",
+   "kind": "http-route",
+   "name": "/admin/status",
+   "file": "app/helpers.py",
+   "line": 7,
+   "grade": "absent",
+   "outcome": "new",
+   "draft": "judge"
+  },
+  {
+   "id": "route-in-docstring",
+   "kind": "http-route",
+   "name": "/admin/users",
+   "file": "app/helpers.py",
+   "grade": "undetected",
+   "draft": "none"
+  },
+  {
+   "id": "route-in-comment",
+   "kind": "http-route",
+   "name": "/commented/out",
+   "file": "app/notes.py",
+   "grade": "undetected",
+   "draft": "none"
+  },
+  {
    "id": "argparse",
    "kind": "cli-flag",
    "name": "--dry-run",
@@ -217,12 +263,18 @@
   {
    "id": "gitlab-job",
    "kind": "ci-job",
-   "name": "CI job at .gitlab-ci.yml:2",
    "file": ".gitlab-ci.yml",
    "line": 2,
-   "grade": "absent",
-   "outcome": "new",
-   "draft": "judge"
+   "grade": "unnamed",
+   "draft": "none"
+  },
+  {
+   "id": "crontab-unnamed",
+   "kind": "scheduled-job",
+   "file": "deploy/odd.cron",
+   "line": 1,
+   "grade": "unnamed",
+   "draft": "none"
   },
   {
    "id": "celery-task",

@@ -168,7 +168,7 @@ export async function build_drafts(options: { repo_root: string; docs_root: stri
       const anchor = find_anchor(raw_text);
       if (!anchor) { skip(`no unique anchor in ${proposal.doc} for a patch: add the details by hand`); continue; }
       const added = `\n\n## Details from the code (unreviewed)\n\n${built.sentences.join('\n')}`;
-      const gate = check_security_gate(added, proposal.doc!, secrets_config)[0];
+      const gate = check_security_gate(added, proposal.doc!, secrets_config, { citations: { repo_root } })[0];
       if (gate) { result.blocked.push({ keys, reason: `security gate: ${proposal.doc}:${gate.line} (${gate.rule}, ${gate.masked})` }); continue; }
       result.entries.push({ path: proposal.doc!, content_hash: compute_content_hash(raw_text), verdict: 'verify', patch: [{ old: anchor, new: anchor + added }], sources: built.source_files, ...for_judge, ...mark, reasons });
       continue;
@@ -193,7 +193,7 @@ export async function build_drafts(options: { repo_root: string; docs_root: stri
     const body = `# ${title}\n\nDrafted from code that search questions could not be answered from; every statement cites the code it came from. Review before accepting.\n\n## What the code defines\n\n${built.sentences.join('\n')}\n`;
     const symptoms = [...new Set(proposal.closes.map((closed) => closed.query))].slice(0, 5);
     const draft = with_frontmatter(body, { title, tier: 'guide', domains: [domain], status: 'draft', version: '1.0.0', last_updated: options.today, purpose: `Explains ${subject}, drawn from the code`, symptoms, sources: built.source_files });
-    const gate = check_security_gate(draft, path, secrets_config)[0];
+    const gate = check_security_gate(draft, path, secrets_config, { citations: { repo_root } })[0];
     if (gate) { result.blocked.push({ keys, reason: `security gate: ${path}:${gate.line} (${gate.rule}, ${gate.masked})` }); continue; }
     result.entries.push({ path, content_hash: compute_content_hash(''), verdict: 'create', draft, sources: built.source_files, ...for_judge, ...mark, reasons: domain_reasons });
   }

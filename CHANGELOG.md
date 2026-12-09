@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [3.9.0] — Unreleased
+## [3.9.0] — 2026-12-09
 
 Fixes the ten open bug and dependency issues after 3.8.0. One new config key, `reconcile.require_guard` (default `false`), and one new command, `hewtd guard --staged`. Nothing 3.8.0 withholds becomes visible and no security check it holds is released (#120 invariants kept).
 
@@ -11,7 +11,7 @@ Fixes the ten open bug and dependency issues after 3.8.0. One new config key, `r
 - #122: `reconcile --apply` writes nothing into a doc with `generated: true`; the ledger records the review by content hash, and audit and `--changed` treat it as reviewed. A patch, rewrite, merge, overview, pointer, create, or a `fields` or `phrases` verdict that carries frontmatter or phrases, errors with "regenerate it".
 - #132: the root `INDEX.md` links each domain by the anchor of the heading written for it, with duplicate suffixes, so a custom domain whose name differs from its id passes link-check. Built-in domains render byte-identical output.
 - #131: `hewtd guard --staged [--hook]`, a line in the pre-commit block, warns on a staged doc deletion outside `archive/` and a generated INDEX/REGISTRY that is not a fresh render of the staged tree. Warns by default; `reconcile.require_guard: true` blocks. `--hook` exits 3 when blocking, so an older hewtd without the command never blocks a commit. `upgrade-check` reports an old block. See `docs/enforcement.md`.
-- #133, #49: `glob` ^14 and `zod` ^4; `npm audit` reports 0 vulnerabilities for a consumer install (3.8.0 reported glob and minimatch moderate, zod high). Parsed config and frontmatter are deep-equal to the zod 3 baseline; the wording of zod's own built-in messages changed, the field path and every authored message did not.
+- #133, #49: `glob` ^14 and `zod` ^4; `npm audit` reports 0 vulnerabilities for a consumer install (3.8.0 reported glob and minimatch moderate, zod high). Parsed config and frontmatter are deep-equal to the zod 3 baseline; validation messages keep their 3.8.0 wording (a zod 4 error map restores it).
 - #125: a route-shaped line in a docstring, block comment or line comment is not a coverage surface (Python, JS/TS, Go and C files the lexer can read; other files keep today's behaviour).
 - #124: a route surface carries its router prefix (FastAPI `APIRouter(prefix=)` and `include_router(..., prefix=)`, Express `app.use`/`router.use`), so a doc may write `GET /api/v1/items/{item_id}`. A prefix that is not a literal, or a router mounted twice, leaves the local path alone.
 - #126: a surface with no usable name (a value in the name, an unnamed crontab line) is reported as `N surface(s) unnamed` with kind and `file:line`, outside the coverage ratio; `--json` gains an `unnamed` key. The `gitlab-job` gate case now grades `unnamed`.

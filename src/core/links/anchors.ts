@@ -11,7 +11,7 @@ interface Heading {
   span: number;
 }
 
-function format_slug(text: string): string {
+export function format_slug(text: string): string {
   return text
     .toLowerCase()
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1') // link text only

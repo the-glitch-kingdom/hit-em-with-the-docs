@@ -1,5 +1,5 @@
 import { readFile } from 'fs/promises';
-import { relative, basename, join, resolve } from 'path';
+import { relative, basename, dirname, join, resolve } from 'path';
 import { find_markdown_files } from '../../utils/glob.js';
 import { list_domain_doc_files } from '../../generators/regenerate.js';
 import { parse_frontmatter } from '../../utils/frontmatter.js';
@@ -14,7 +14,7 @@ import { KB_ERROR_SEVERITY, type KbErrorCode } from '../metadata/errors.js';
 import { detect_domain_from_path } from '../domains/detector.js';
 import { is_valid_tier, TIERS } from '../domains/classifier.js';
 import { is_valid_domain, get_all_domains } from '../domains/registry.js';
-import { load_plugin_config } from '../../utils/config.js';
+import { load_plugin_config, load_plugin_config_sync, resolve_vault_root } from '../../utils/config.js';
 import { load_retrieval_docs, check_retrieval } from './retrieval.js';
 import { check_overview } from './overview.js';
 import { load_ledger } from '../reconcile/ledger.js';
@@ -137,13 +137,18 @@ export async function check_documentation(options: AuditOptions): Promise<AuditR
     logger.info(`Auditing ${files.length} files...`);
   }
 
+  // The CLI's repo root is the git top; the generators read the config beside the docs folder. They differ for a
+  // docs folder in a sub-package, so a vault set in either place counts (#136).
+  const vault_roots = [options.repo_root ?? process.cwd(), dirname(resolve(docs_root))]
+    .map((config_root) => resolve_vault_root(config_root, load_plugin_config_sync(config_root)));
+
   let metadata_compliant = 0;
   let naming_compliant = 0;
   let placement_compliant = 0;
   const tag_counts = new Map<string, number>();
 
   for (const file of files) {
-    const file_issues = await check_file(file, docs_root);
+    const file_issues = await check_file(file, docs_root, vault_roots);
 
     // Track per-file results
     const has_errors = file_issues.some((i) => i.severity === 'error');
@@ -280,7 +285,7 @@ export async function check_documentation(options: AuditOptions): Promise<AuditR
 /**
  * Audit a single file
  */
-async function check_file(file_path: string, docs_root: string): Promise<AuditIssue[]> {
+async function check_file(file_path: string, docs_root: string, vault_roots: string[]): Promise<AuditIssue[]> {
   const issues: AuditIssue[] = [];
   const rel_path = relative(docs_root, file_path);
 
@@ -378,7 +383,7 @@ async function check_file(file_path: string, docs_root: string): Promise<AuditIs
     }
 
     // Check file placement
-    const placement_result = check_file_placement(file_path, docs_root, data.domains?.[0]);
+    const placement_result = check_file_placement(file_path, docs_root, data.domains?.[0], vault_roots);
     if (!placement_result.valid) {
       const placement_issue: AuditIssue = {
         file: rel_path,

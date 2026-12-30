@@ -223,5 +223,15 @@
     ],
     "hook_block": null,
     "template_changes": null
+  },
+  "3.10.1": {
+    "summary": "Audit fixes: docs in the vault are no longer reported as misplaced (#136), and a tree made by hewtd init passes hewtd audit (#137). No breaking changes.",
+    "config_keys": [],
+    "changed_defaults": [],
+    "behaviour_changes": [
+      {"issue": 137, "note": "hewtd init writes the docs root README.md with frontmatter. A README.md written by an earlier version still has none: hewtd metadata-sync --fix adds it.", "patterns": []}
+    ],
+    "hook_block": null,
+    "template_changes": null
   }
 }

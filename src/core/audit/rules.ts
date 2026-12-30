@@ -1,4 +1,4 @@
-import { basename, relative } from 'path';
+import { basename, isAbsolute, relative, sep } from 'path';
 import { detect_domain_from_path } from '../domains/detector.js';
 import { is_valid_domain } from '../domains/registry.js';
 import { ARCHIVE_DIR } from '../../utils/glob.js';
@@ -69,14 +69,29 @@ export function check_naming_convention(file_path: string): RuleCheckResult {
   return { valid: true };
 }
 
+/** Below `folder`, not `folder` itself. */
+function is_below(folder: string, path: string): boolean {
+  const path_text = relative(folder, path);
+  return path_text !== '' && path_text !== '..' && !path_text.startsWith(`..${sep}`) && !isAbsolute(path_text);
+}
+
 /**
- * Check if file is in the correct domain folder
+ * Check if file is in the correct domain folder. Docs in a vault below the docs root are in place
+ * whatever domain they declare (#136); a vault at or above the docs root exempts nothing.
  */
 export function check_file_placement(
   file_path: string,
   docs_root: string,
-  declared_domain?: string
+  declared_domain?: string,
+  vault_roots: string[] = []
 ): RuleCheckResult {
+  if (vault_roots.some((vault_root) => is_below(docs_root, vault_root) && is_below(vault_root, file_path))) {
+    return { valid: true };
+  }
+
+  // The landing page `hewtd init` writes belongs at the docs root (#137).
+  if (relative(docs_root, file_path) === 'README.md') return { valid: true };
+
   const detected_result = detect_domain_from_path(file_path, docs_root);
   const detected_domain = detected_result.domain;
 

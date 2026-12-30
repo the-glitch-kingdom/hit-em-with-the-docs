@@ -2,6 +2,7 @@ import { mkdir, writeFile } from 'fs/promises';
 import { join } from 'path';
 import { type Domain } from '../core/domains/constants.js';
 import { get_all_domains, get_domain_definition } from '../core/domains/registry.js';
+import { format_date } from '../core/metadata/generator.js';
 import { get_status_values } from '../core/metadata/status-registry.js';
 import { generate_root_index } from './index-generator.js';
 import { generate_root_registry } from './registry-generator.js';
@@ -267,7 +268,18 @@ INDEX.md / REGISTRY.md, and can't break audit/link-check with stale frontmatter.
  * Generate root README content
  */
 function generate_root_readme(domains: Domain[]): string {
-  return `# Documentation
+  // No `generated: true`: people edit this page, and the flag would hide it from search and block review edits.
+  return `---
+title: Documentation Home
+tier: guide
+domains: [quickstart]
+status: active
+last_updated: '${format_date(new Date())}'
+version: '1.0.0'
+purpose: Where to start in these docs, which domain folder a doc belongs in, and how to add one.
+---
+
+# Documentation
 
 This documentation system uses a hierarchical, domain-based structure for optimal organization and discoverability.
 

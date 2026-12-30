@@ -237,7 +237,8 @@ Exits non-zero on **any error-severity issue OR any KB-coded issue** (including
 warning-severity KB checks like `FACT_VERIFY_COMMAND_MULTILINE_SHEBANG`).
 Non-KB stylistic warnings (naming convention, placement) do NOT fail strict
 mode — those are advisory and don't represent knowledge-base integrity
-violations.
+violations. Docs under `vault.root` never get a placement warning, whatever
+domain they declare.
 
 In non-strict mode (existing default), the audit exits non-zero only when a
 file has at least one error-severity issue, matching pre-2.3.0 behavior.

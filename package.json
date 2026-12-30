@@ -1,6 +1,6 @@
 {
   "name": "@theglitchking/hit-em-with-the-docs",
-  "version": "3.10.1",
+  "version": "3.10.2",
   "description": "Self-managing documentation system with hierarchical structure, intelligent automation, pattern discovery, and agent orchestration",
   "type": "module",
   "main": "dist/cli/index.js",
@@ -77,12 +77,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/TheGlitchKing/hit-em-with-the-docs.git"
+    "url": "git+https://github.com/the-glitch-kingdom/hit-em-with-the-docs.git"
   },
   "bugs": {
-    "url": "https://github.com/TheGlitchKing/hit-em-with-the-docs/issues"
+    "url": "https://github.com/the-glitch-kingdom/hit-em-with-the-docs/issues"
   },
-  "homepage": "https://github.com/TheGlitchKing/hit-em-with-the-docs#readme",
+  "homepage": "https://github.com/the-glitch-kingdom/hit-em-with-the-docs#readme",
   "engines": {
     "node": ">=20.0.0"
   },

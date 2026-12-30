@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.10.2] — 2026-12-30
+
+Release process only. Commands, hooks and output are the same as in 3.10.1.
+
+- GitHub Actions now publishes to npm when a version tag is pushed, using npm trusted publishing. No npm token is stored, and each version carries a provenance record that links it to the commit and workflow that built it.
+- `package.json` points to the repository's current address, `the-glitch-kingdom/hit-em-with-the-docs`.
+
 ## [3.10.1] — 2026-12-30
 
 Two audit fixes. No new config keys and no breaking changes.

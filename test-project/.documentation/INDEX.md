@@ -187,5 +187,5 @@ purpose: Navigation hub for all documentation
 ## Maintenance
 
 - **Last generated:** 2026-01-24
-- **Run maintenance:** `npx hit-em-with-the-docs maintain`
-- **Regenerate index:** `npx hit-em-with-the-docs index`
+- **Run maintenance:** `npx @theglitchking/hit-em-with-the-docs maintain`
+- **Regenerate index:** `npx @theglitchking/hit-em-with-the-docs index`

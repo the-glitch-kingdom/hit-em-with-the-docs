@@ -15,7 +15,7 @@ maintain`. Editing them by hand accomplishes nothing — your rows are overwritt
 on the next run. To change what an index says, change the documents, then
 regenerate.
 
-Run every command with `npx hit-em-with-the-docs …` (or `hewtd …`).
+Run every command with `npx @theglitchking/hit-em-with-the-docs …` (or `hewtd …`).
 
 ## Creating a doc
 

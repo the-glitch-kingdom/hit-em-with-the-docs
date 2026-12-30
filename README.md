@@ -1665,7 +1665,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Check Documentation
-        uses: TheGlitchKing/hit-em-with-the-docs@v2
+        uses: the-glitch-kingdom/hit-em-with-the-docs@v3
         with:
           command: maintain           # Command to run
           mode: quick                 # quick|full|fix
@@ -1675,14 +1675,14 @@ jobs:
 
       - name: Upload Report
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: docs-report
           path: .documentation/reports/
 ```
 
 **Available Inputs**:
-- `command`: CLI command (maintain, audit, link-check, report)
+- `command`: `init`, `maintain`, `audit`, `link-check`, `metadata-sync` or `discover`
 - `mode`: Execution mode (quick, full, fix)
 - `docs-path`: Path to documentation folder (default: .documentation)
 - `domain`: Filter by specific domain

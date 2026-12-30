@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.10.3] — 2026-12-30
+
+Two fixes to how hewtd is run. No new config keys and no breaking changes.
+
+- The GitHub Action works from a tag: use `the-glitch-kingdom/hit-em-with-the-docs@v3`. Until now no tag held the built action, and the documented `@v2` never existed. Each release now adds the build to the `v3` tag and then runs the published action as a check. Use the major tag, not an exact version tag. The action runs on Node 24.
+- Generated docs, reports and the `documentation-lifecycle` skill say `npx @theglitchking/hit-em-with-the-docs`. The short name `npx hit-em-with-the-docs` downloads a deprecated 1.0.0 package when hewtd is not installed in the repo. The next `hewtd index` or `hewtd maintain` changes those lines in your generated `INDEX.md` files once; a root `README.md` made by `hewtd init` is yours and is not rewritten.
+
 ## [3.10.2] — 2026-12-30
 
 Release process only. Commands, hooks and output are the same as in 3.10.1.

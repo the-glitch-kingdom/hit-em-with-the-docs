@@ -32,7 +32,7 @@ This documentation system uses a hierarchical 15-domain structure for optimal or
 1. Identify the correct domain for your document
 2. Create the file in the domain directory
 3. Add YAML frontmatter with required metadata
-4. Run `npx hit-em-with-the-docs integrate <file>` to register
+4. Run `npx @theglitchking/hit-em-with-the-docs integrate <file>` to register
 
 ## Metadata Schema
 
@@ -54,7 +54,7 @@ version: '1.0.0'
 Run weekly maintenance with:
 
 ```bash
-npx hit-em-with-the-docs maintain
+npx @theglitchking/hit-em-with-the-docs maintain
 ```
 
 This will:

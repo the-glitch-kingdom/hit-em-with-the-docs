@@ -241,5 +241,15 @@
     "behaviour_changes": [],
     "hook_block": null,
     "template_changes": null
+  },
+  "3.10.3": {
+    "summary": "The GitHub Action works from the v3 tag, and generated docs name the scoped npm package in npx commands. No breaking changes.",
+    "config_keys": [],
+    "changed_defaults": [],
+    "behaviour_changes": [
+      {"issue": 141, "note": "npx hit-em-with-the-docs downloads a deprecated 1.0.0 package when hewtd is not installed in the repo. Use npx @theglitchking/hit-em-with-the-docs. Generated INDEX.md files change once on the next hewtd index.", "patterns": ["npx (-y |--yes )?hit-em-with-the-docs"]}
+    ],
+    "hook_block": null,
+    "template_changes": null
   }
 }

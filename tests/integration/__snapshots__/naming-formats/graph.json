@@ -114,7 +114,7 @@
         {
           "kind": "command",
           "resolved": null,
-          "target": "npx hit-em-with-the-docs"
+          "target": "npx @theglitchking/hit-em-with-the-docs"
         }
       ],
       "verdict": "unreviewed"

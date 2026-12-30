@@ -90,7 +90,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 -     - uses: TheGlitchKing/hit-em-with-the-docs@v1
-+     - uses: TheGlitchKing/hit-em-with-the-docs@v2
++     - uses: the-glitch-kingdom/hit-em-with-the-docs@v3
         with:
           mode: maintain
 ```

@@ -35,7 +35,7 @@
 domains: [root]
 generated: true
 last_updated: '<DATE>'
-npx hit-em-with-the-docs maintain --fix
+npx @theglitchking/hit-em-with-the-docs maintain --fix
 status: active
 tier: admin
 title: Documentation Audit Report

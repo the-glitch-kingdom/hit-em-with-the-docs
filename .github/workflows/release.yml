@@ -1,4 +1,4 @@
-# How to release: merge the version bump to main, then push the tag (git tag v1.2.3 && git push origin v1.2.3).
+# How to release: merge the version bump to main, then push the tag (git tag -m v1.2.3 v1.2.3 && git push origin v1.2.3).
 # This workflow publishes to npm, so never run `npm publish` by hand as well: npm refuses the same version twice.
 # npm trusts this repo and this file name (package Settings > Trusted Publisher): renaming the file breaks publishing.
 name: Release
@@ -57,15 +57,43 @@ jobs:
     needs: release
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
-      - name: Update major version tag
+      - name: Use Node.js 24.x
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The bundle action.yml runs is not on main, so the major tag points to a commit that adds it.
+      # Only the major tag works for `uses:`; an exact tag (v3.10.3) has no bundle.
+      - name: Build the action and update the major version tag
         run: |
+          npm run build:action
           VERSION=${GITHUB_REF#refs/tags/}
           MAJOR=${VERSION%%.*}
           git config user.name github-actions
           git config user.email github-actions@github.com
+          git add -f dist/action/index.js dist/action/package.json
+          git commit -m "build: action bundle for $VERSION"
           git tag -fa $MAJOR -m "Update $MAJOR tag"
-          git push origin $MAJOR --force
+          git push origin "refs/tags/$MAJOR" --force
+
+  check-action:
+    runs-on: ubuntu-latest
+    needs: update-major-tag
+
+    steps:
+      # The published action, as a user runs it. `uses:` takes no variables: change v3 at the next major version.
+      - name: Run the action from its major tag
+        uses: the-glitch-kingdom/hit-em-with-the-docs@v3
+        with:
+          command: init
+
+      - name: Check that it wrote the docs tree
+        run: test -f .documentation/INDEX.md

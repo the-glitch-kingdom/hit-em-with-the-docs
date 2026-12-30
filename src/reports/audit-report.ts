@@ -124,7 +124,7 @@ generated: true
 ${fixable_issues.length} issues can be auto-fixed. Run:
 
 \`\`\`bash
-npx hit-em-with-the-docs maintain --fix
+npx @theglitchking/hit-em-with-the-docs maintain --fix
 \`\`\`
 
 `;

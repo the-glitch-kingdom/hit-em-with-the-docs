@@ -180,7 +180,7 @@ function generate_recommendations(result: MaintainResult): string {
   if (result.metadata_sync) {
     const invalid_files = result.metadata_sync.total_files - result.metadata_sync.valid_files;
     if (invalid_files > 0) {
-      recommendations.push(`- **Fix metadata in ${invalid_files} files:** Run \`npx hit-em-with-the-docs metadata-sync --fix\``);
+      recommendations.push(`- **Fix metadata in ${invalid_files} files:** Run \`npx @theglitchking/hit-em-with-the-docs metadata-sync --fix\``);
     }
     if (result.metadata_sync.stats.avg_completeness < 80) {
       recommendations.push(`- **Improve metadata completeness:** Current average is ${result.metadata_sync.stats.avg_completeness.toFixed(1)}%`);
@@ -189,14 +189,14 @@ function generate_recommendations(result: MaintainResult): string {
 
   // Link recommendations
   if (result.link_check && result.link_check.broken_links.length > 0) {
-    recommendations.push(`- **Fix ${result.link_check.broken_links.length} broken links:** Run \`npx hit-em-with-the-docs link-check --report\` for details`);
+    recommendations.push(`- **Fix ${result.link_check.broken_links.length} broken links:** Run \`npx @theglitchking/hit-em-with-the-docs link-check --report\` for details`);
   }
 
   // Audit recommendations
   if (result.audit) {
     const errors = result.audit.issues.filter((i) => i.severity === 'error');
     if (errors.length > 0) {
-      recommendations.push(`- **Address ${errors.length} critical audit issues:** Run \`npx hit-em-with-the-docs audit --issues-only\``);
+      recommendations.push(`- **Address ${errors.length} critical audit issues:** Run \`npx @theglitchking/hit-em-with-the-docs audit --issues-only\``);
     }
     if (result.audit.stats.namingCompliance < 90) {
       recommendations.push(`- **Improve naming convention compliance:** Rename files to use kebab-case`);

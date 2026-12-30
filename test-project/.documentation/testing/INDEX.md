@@ -40,7 +40,7 @@ version: '1.0.0'
 ---
 ```
 
-3. Run `npx hit-em-with-the-docs integrate <file>` to register
+3. Run `npx @theglitchking/hit-em-with-the-docs integrate <file>` to register
 
 ## Keywords
 

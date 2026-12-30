@@ -6,9 +6,9 @@ engine as `reconcile --gaps`. It is deterministic, never calls a model, and is r
 `--write-review`. Nothing lands in the docs without `reconcile --apply`.
 
 ```bash
-npx hewtd coverage                        # the table
-npx hewtd coverage --json                 # machine-readable
-npx hewtd coverage --write-review         # drafts to .hewtd/reconcile/review-<batch>-coverage.md (--batch <id>)
+hewtd coverage                        # the table
+hewtd coverage --json                 # machine-readable
+hewtd coverage --write-review         # drafts to .hewtd/reconcile/review-<batch>-coverage.md (--batch <id>)
 ```
 
 The judging pass is the slash command `/hit-em-with-the-docs:coverage` (`commands/coverage.md`).

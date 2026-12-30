@@ -90,8 +90,8 @@ purpose: Navigation hub for all documentation
   // Footer
   content += `## Maintenance\n\n`;
   content += `- **Last generated:** ${today}\n`;
-  content += `- **Run maintenance:** \`npx hit-em-with-the-docs maintain\`\n`;
-  content += `- **Regenerate index:** \`npx hit-em-with-the-docs index\`\n`;
+  content += `- **Run maintenance:** \`npx @theglitchking/hit-em-with-the-docs maintain\`\n`;
+  content += `- **Regenerate index:** \`npx @theglitchking/hit-em-with-the-docs index\`\n`;
 
   return content;
 }
@@ -139,7 +139,7 @@ purpose: Complete listing of ${domain} documentation
     content += `To add a document:\n\n`;
     content += `1. Create a markdown file in this directory\n`;
     content += `2. Add YAML frontmatter with required metadata\n`;
-    content += `3. Run \`npx hit-em-with-the-docs integrate <file>\`\n`;
+    content += `3. Run \`npx @theglitchking/hit-em-with-the-docs integrate <file>\`\n`;
   } else {
     // Group by tier
     const by_tier = group_by_tier(entries);

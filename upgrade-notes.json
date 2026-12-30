@@ -251,5 +251,15 @@
     ],
     "hook_block": null,
     "template_changes": null
+  },
+  "3.11.0": {
+    "summary": "Tested search commands for grep and PowerShell in the skill, the session brief and new trees (#138). No breaking changes, and no existing doc is touched.",
+    "config_keys": [],
+    "changed_defaults": [],
+    "behaviour_changes": [
+      {"issue": 138, "note": "Installs from npm alone now get the session brief at session start, through the hook they already have. Nothing to do.", "patterns": []}
+    ],
+    "hook_block": null,
+    "template_changes": null
   }
 }

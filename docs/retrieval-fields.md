@@ -217,6 +217,10 @@ health score. `hewtd maintain` writes its own `maintenance-*.md` report.
 Rewrites keep the file's YAML list style: lists that were unindented stay
 unindented, indented stay indented.
 
+So `domains`, `tags` and `audience` can be `[a, b]` on one line or one value per line, and a search such as
+`grep '^domains:.*security'` misses most docs. The `documentation-lifecycle` skill ("Finding a doc") has a `grep` and a
+PowerShell filter that match both styles.
+
 ## Troubleshooting
 
 ### "audit shows RETRIEVAL warnings but exits 0"

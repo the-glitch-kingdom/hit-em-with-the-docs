@@ -7,7 +7,7 @@ const list_files = (path: string): string[] =>
   statSync(path).isDirectory() ? readdirSync(path).flatMap((name) => list_files(join(path, name))) : [path];
 
 // Without a local install, npx downloads the name it is given: `hit-em-with-the-docs` is the deprecated 1.0.0 package
-// and `hewtd` is not ours on npm. `--no-install` never downloads, so the git hook lines are fine.
+// and `hewtd` is only an alias that npx may keep at an old version. `--no-install` never downloads, so the git hook lines are fine.
 describe('npx commands we ship', () => {
   it('name the scoped package', () => {
     const shipped = ['src', 'hooks', 'scripts', 'skills', 'commands', 'templates', 'docs', 'README.md', 'MIGRATION.md', 'action.yml'];

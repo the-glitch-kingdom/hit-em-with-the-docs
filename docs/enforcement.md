@@ -140,7 +140,8 @@ hewtd guard --staged [--hook]
 ## 2. The session brief (awareness)
 
 A second `SessionStart` hook injects a compact description of how the tree works
-— generated indexes, `integrate` for new docs, `archive` instead of delete —
+— generated indexes, `integrate` for new docs, `archive` instead of delete, and
+how to find a doc —
 **only when the project actually has a `.documentation/` tree**.
 
 It writes no files. It deliberately does *not* create or modify `CLAUDE.md`,
@@ -150,10 +151,25 @@ It is phrased as a description of the repo, not as instructions. (Imperative tex
 injected into context can trip Claude's prompt-injection defenses; a statement of
 fact does not.)
 
+The text lives in `hooks/brief.js`. Who delivers it (3.11.0):
+
+| Installed | Brief | Guard | Skill |
+|---|---|---|---|
+| Plugin | `session-brief.js` | yes | yes |
+| npm package only | `session-start.js`, the one hook the install registers in an existing `.claude/settings.json` | no | yes |
+| Both | once, from the plugin | yes | yes |
+
+The npm hook leaves the brief to the plugin when `enabledPlugins` turns it on in your user, project or local settings.
+A project that had no `.claude/settings.json` when the package was installed has no hook, so it gets only the skill:
+create the file with `{}` in it and run `npm rebuild @theglitchking/hit-em-with-the-docs`.
+
+**No brief in a session?** Check that `.documentation/` exists at the project root, then run
+`node node_modules/@theglitchking/hit-em-with-the-docs/hooks/session-start.js` there: it prints the JSON Claude receives.
+
 ## 3. The skill (capability)
 
 `skills/documentation-lifecycle/SKILL.md` is model-invocable: Claude reaches for
-it on its own when asked to write, update, retire, or reorganize documentation,
+it on its own when asked to find, write, update, retire, or reorganize documentation,
 instead of needing you to run `/hit-em-with-the-docs:help` first. It carries the
 full command surface — `integrate`, `maintain`, `archive`/`unarchive`,
 `archive-candidates`, `audit` — and what to do when the guard denies something.

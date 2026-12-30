@@ -10,6 +10,9 @@ You are the **writer**. The plugin is the **validator + indexer**. The user is t
 
 ## Decision tree
 
+**Are you looking for a doc, or for the answer to a question?**
+→ Use a connected docs search tool first (such as `search_hybrid`). Without one, use the ranked `grep` or PowerShell command under "Finding a doc" in the `documentation-lifecycle` skill, not a plain `grep | head`.
+
 **Is the user asking you to add documentation?**
 → Determine the tier (see "Picking a tier" below). Write the markdown with proper frontmatter. Place it in the right domain folder. After saving, suggest the user run `hewtd maintain` (or do it via Bash if authorized).
 

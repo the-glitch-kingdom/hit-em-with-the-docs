@@ -1,6 +1,6 @@
 ---
 name: documentation-lifecycle
-description: Create, update, retire, or reorganize documentation in a project managed by hit-em-with-the-docs (a `.documentation/` tree with domain folders). Use when writing a new doc, updating an existing one, deleting/deprecating/archiving a doc, fixing a broken docs link, wondering where a doc belongs, or when an INDEX.md/REGISTRY.md looks out of date. Also use when a tool call was denied by the hewtd lifecycle guard, or when logging an incident, recording a fact or gotcha, or otherwise working in the knowledge base (`.documentation/knowledge-base/`).
+description: Create, update, retire, or reorganize documentation in a project managed by hit-em-with-the-docs (a `.documentation/` tree with domain folders). Use when writing a new doc, updating an existing one, deleting/deprecating/archiving a doc, fixing a broken docs link, wondering where a doc belongs, finding or searching for a doc, or when an INDEX.md/REGISTRY.md looks out of date. Also use when a tool call was denied by the hewtd lifecycle guard, or when logging an incident, recording a fact or gotcha, or otherwise working in the knowledge base (`.documentation/knowledge-base/`).
 ---
 
 # Documentation lifecycle (hit-em-with-the-docs)
@@ -88,6 +88,53 @@ the fix. Match the vocabulary the corpus already uses when authoring new docs.
 Note that `status` and `implementation_status` are separate fields with separate
 vocabularies — `complete` is a built-in *`implementation_status`* value and leaks
 onto `status` constantly.
+
+## Finding a doc
+
+A connected docs search tool (such as `search_hybrid`) comes first: it matches by meaning, while the commands
+below match only the words you type. Without one, or for an exact name or error text, rank the docs with the search tools the OS has.
+Replace `word1|word2|word3` with 2 to 4 distinctive words from the question, including likely synonyms.
+
+Linux, macOS and Git Bash:
+
+```bash
+grep -rioE 'word1|word2|word3' .documentation --include='*.md' --exclude-dir=archive --exclude-dir=reports --exclude-dir=drafts --exclude=INDEX.md --exclude=REGISTRY.md | awk -F: '{c[$1]++; if(!s[$1,tolower($2)]++)w[$1]++} END{for(f in c)print w[f],c[f],f}' | sort -k1,1nr -k2,2nr -k3 | head -20
+```
+
+PowerShell 5.1 and later:
+
+```powershell
+Get-ChildItem .documentation -Recurse -Filter *.md |
+  Where-Object FullName -CNotMatch '[\\/]\.documentation[\\/](.+[\\/])?((archive|reports|drafts)[\\/]|(INDEX|REGISTRY)\.md$)' |
+  Select-String 'word1|word2|word3' -AllMatches | Group-Object Path |
+  ForEach-Object { $m = @($_.Group.Matches.Value.ToLower()); [pscustomobject]@{ W = @($m | Sort-Object -Unique).Count; H = $m.Count; P = Resolve-Path -LiteralPath $_.Name -Relative } } |
+  Sort-Object W, H -Descending | Select-Object -First 20 | ForEach-Object { "$($_.W) $($_.H) $($_.P)" }
+```
+
+Each line is: how many of the words the doc contains, total hits, path. Read the top few, not just the first. If they
+do not answer the question, change the words before opening more files. Plain `grep ... | head` is a poor substitute: it
+shows whichever files come first, and `archive/` and the generated indexes crowd out the answer.
+
+To list the docs with a frontmatter value, match both list styles, because `domains`, `tags` and `audience` can be written
+`[a, b]` or one per line. This also finds a few docs that have the value in another list:
+
+```bash
+grep -rlE "^(domains:.*[^a-z-]security([^a-z-]|$)|[[:space:]]*- ['\"]?security['\"]?[[:space:]]*$)" .documentation --include='*.md' --exclude-dir=archive --exclude=INDEX.md --exclude=REGISTRY.md --exclude-dir=reports --exclude-dir=drafts
+```
+
+```powershell
+Get-ChildItem .documentation -Recurse -Filter *.md |
+  Where-Object FullName -CNotMatch '[\\/]\.documentation[\\/](.+[\\/])?((archive|reports|drafts)[\\/]|(INDEX|REGISTRY)\.md$)' |
+  Select-String '^(domains:.*[^a-z-]security([^a-z-]|$)|\s*- [''"]?security[''"]?\s*$)' -List |
+  ForEach-Object { Resolve-Path -LiteralPath $_.Path -Relative }
+```
+
+Traps:
+
+- `.documentation` is a hidden folder. `rg` skips it unless you name the path or pass `--hidden`.
+- Do not end a pattern with a bare `$`: files with Windows line endings will not match. Use `[[:space:]]*$`.
+- Alpine's BusyBox `grep` has no `--include`; install GNU grep there.
+- `hewtd search <pattern>` counts matches of one pattern per doc. It does not rank by several words.
 
 ## Updating a doc
 

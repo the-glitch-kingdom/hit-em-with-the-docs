@@ -1,0 +1,28 @@
+{
+  "name": "hewtd",
+  "version": "1.0.0",
+  "description": "Short name for @theglitchking/hit-em-with-the-docs: `npx hewtd` runs its CLI",
+  "type": "module",
+  "bin": {
+    "hewtd": "index.js"
+  },
+  "files": [
+    "index.js"
+  ],
+  "dependencies": {
+    "@theglitchking/hit-em-with-the-docs": ">=3.10.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/the-glitch-kingdom/hit-em-with-the-docs.git",
+    "directory": "packages/hewtd"
+  },
+  "homepage": "https://github.com/the-glitch-kingdom/hit-em-with-the-docs#readme",
+  "bugs": {
+    "url": "https://github.com/the-glitch-kingdom/hit-em-with-the-docs/issues"
+  },
+  "license": "MIT"
+}

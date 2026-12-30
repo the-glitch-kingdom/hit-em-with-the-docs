@@ -10,6 +10,8 @@
 > You still need to remember to use this plugin when creating documentation! As projects grow, documentation needs to be created and maintained. You'll need to invoke this plugin or ask an LLM to create documentation for your features, workflows, or infrastructure. This plugin must be invoked to create, update, or maintain your docs.
 
 > [!NOTE]
+> **3.11.0** (#138) tells an LLM how to find a doc with the tools its OS has: a tested `grep` or PowerShell command that skips archives and generated indexes and ranks docs by how many of the search words they hold. It is in the session brief, the `documentation-lifecycle` skill and the README of new trees. A connected docs search tool still comes first. Installs from npm alone now get the session brief too. No existing doc or output format changes.
+>
 > **3.10.1** fixes the audit on hewtd's own trees: docs in the vault are no longer reported as misplaced (#136), and a tree made by `hewtd init` passes `hewtd audit` (#137). For a root README from an earlier version, run `hewtd metadata-sync --fix`.
 >
 > **3.10.0** (#127, #123) adds two opt-in coverage features: `coverage.modules` grades source files that declare no other surface in their own `Modules` row (headline ratio unchanged, unset means output identical to 3.9.0), and `hewtd reference [--check]` writes generated reference docs (schedules, alert rules, routes, CLI) from the coverage detectors, names and `file:line` only, never a value. `hewtd coverage` counts those docs as named only, never explained. See [`CHANGELOG.md`](./CHANGELOG.md), [`docs/coverage.md`](./docs/coverage.md) and [`docs/reference-command.md`](./docs/reference-command.md).
@@ -257,6 +259,10 @@ npm run docs init
 #### Method B: Claude Code Plugin Installation
 
 This method installs it as a plugin for Claude Code so Claude can help manage your documentation.
+
+The plugin adds the session brief, the skill, the slash commands and the guards. The npm package alone adds the CLI and
+the skill, and the brief when `.claude/settings.json` exists at install time, but no guards. With both, the brief appears
+once. `hewtd policy auto` updates the npm copy; the plugin updates through its marketplace.
 
 **Step 1**: Open Claude Code
 

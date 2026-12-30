@@ -19,6 +19,7 @@ If `$ARGUMENTS` matches one of the topics below, focus the orientation on that t
 - `audit` — explain `hewtd audit` + `--strict`; explain when to use each
 - `targets` — explain docs targets (3.4.0): the `targets` config block, the advisory Targets section that ends `hewtd audit` (never fails `--strict`; `audit --json` carries it), `targets.flows` and `targets.held`, the 3.4.1 split between docs holding a credential and docs only citing a code file that holds one (fix or baseline the file), and that the retrieval-eval coverage import is deferred; point at `docs/docs-targets.md`
 - `integrate` — explain `hewtd integrate <file>` and when to use it
+- `finding-docs` — explain how to find a doc (3.11.0): a connected docs search tool first, else the ranked `grep` or PowerShell command under "Finding a doc" in the `documentation-lifecycle` skill, which also has the frontmatter filters; `hewtd search <pattern>` is different, it counts matches of one pattern per doc
 - `templates` — list available templates with paths
 - `domains` — explain the 15 built-in domains + custom domains (`hewtd domain add/remove/list`, 2.6.0+)
 - `archive` / `deprecation` — explain the archival workflow (`hewtd archive/unarchive/archive-candidates`, 2.7.0+)

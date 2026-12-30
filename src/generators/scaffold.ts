@@ -264,6 +264,14 @@ INDEX.md / REGISTRY.md, and can't break audit/link-check with stale frontmatter.
 `;
 }
 
+// Copies of the commands in skills/documentation-lifecycle/SKILL.md; search-recipe-138.test.ts keeps them equal (#138).
+const RANKED_BASH = String.raw`grep -rioE 'word1|word2|word3' .documentation --include='*.md' --exclude-dir=archive --exclude-dir=reports --exclude-dir=drafts --exclude=INDEX.md --exclude=REGISTRY.md | awk -F: '{c[$1]++; if(!s[$1,tolower($2)]++)w[$1]++} END{for(f in c)print w[f],c[f],f}' | sort -k1,1nr -k2,2nr -k3 | head -20`;
+const RANKED_POWERSHELL = String.raw`Get-ChildItem .documentation -Recurse -Filter *.md |
+  Where-Object FullName -CNotMatch '[\\/]\.documentation[\\/](.+[\\/])?((archive|reports|drafts)[\\/]|(INDEX|REGISTRY)\.md$)' |
+  Select-String 'word1|word2|word3' -AllMatches | Group-Object Path |
+  ForEach-Object { $m = @($_.Group.Matches.Value.ToLower()); [pscustomobject]@{ W = @($m | Sort-Object -Unique).Count; H = $m.Count; P = Resolve-Path -LiteralPath $_.Name -Relative } } |
+  Sort-Object W, H -Descending | Select-Object -First 20 | ForEach-Object { "$($_.W) $($_.H) $($_.P)" }`;
+
 /**
  * Generate root README content
  */
@@ -293,6 +301,19 @@ This documentation system uses a hierarchical, domain-based structure for optima
 | Domain | Description |
 |--------|-------------|
 ${domains.map((domain) => `| [${domain}](${domain}/) | ${get_domain_definition(domain).description} |`).join('\n')}
+
+## Finding a Doc
+
+A connected docs search tool (such as \`search_hybrid\`) comes first. Without one, replace the words below with 2 to 4
+distinctive words from your question. Each line is: how many of the words the doc contains, total hits, path. Read the top few.
+
+\`\`\`bash
+${RANKED_BASH}
+\`\`\`
+
+\`\`\`powershell
+${RANKED_POWERSHELL}
+\`\`\`
 
 ## Adding New Documentation
 

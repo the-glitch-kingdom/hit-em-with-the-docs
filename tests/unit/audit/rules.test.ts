@@ -107,6 +107,15 @@ describe('Audit Rules', () => {
     ])('vault placement (#136): %s', (_name, doc_path, declared, vault_roots, valid) => {
       expect(check_file_placement(`.documentation/${doc_path}`, '.documentation', declared, vault_roots).valid).toBe(valid);
     });
+
+    it.each([
+      ['README.md', 'quickstart', true],
+      ['README.md', undefined, true],
+      ['notes.md', 'quickstart', false],
+      ['nowhere/README.md', 'quickstart', false],
+    ])('landing page (#137): %s declaring %s', (doc_path, declared, valid) => {
+      expect(check_file_placement(`.documentation/${doc_path}`, '.documentation', declared).valid).toBe(valid);
+    });
   });
 
   describe('checkFileSize', () => {

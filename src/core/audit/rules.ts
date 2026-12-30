@@ -89,6 +89,9 @@ export function check_file_placement(
     return { valid: true };
   }
 
+  // The landing page `hewtd init` writes belongs at the docs root (#137).
+  if (relative(docs_root, file_path) === 'README.md') return { valid: true };
+
   const detected_result = detect_domain_from_path(file_path, docs_root);
   const detected_domain = detected_result.domain;
 

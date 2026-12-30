@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.11.0] — 2026-12-30
+
+Helps an LLM find the right doc with the search tools its OS already has. No new config keys, commands or dependencies, and no breaking changes. Existing docs, generated indexes, reference docs and review state are not touched.
+
+- #138: the `documentation-lifecycle` skill has a "Finding a doc" section with tested `grep` and PowerShell commands (5.1 and 7). They skip `archive/`, `reports/`, `drafts/` and generated indexes, and rank docs by how many of the search words each contains. Measured on one tree of 1,245 live docs with 57 questions: a doc with the answer was in the first 20 results for 67-86% of them, against 7-21% for a plain `grep | head`. It also has filters for `domains` and `tags` that match both YAML list styles. A connected docs search tool comes first.
+- #138: the session brief carries the ranked command (both forms on Windows), and so does the root `README.md` that `hewtd init` writes in a new tree.
+- #138: installs from npm alone now get the session brief, through the `session-start.js` hook they already have. They used to get only the update check, so the whole brief is new to them. With the plugin also enabled, the brief still appears once. Settings files are not edited.
+- `npx hewtd` works without an install: `hewtd` on npm is now a short name for this package.
+- CI runs the search commands and session hooks on Windows, in Git Bash, PowerShell 7 and Windows PowerShell 5.1.
+
 ## [3.10.3] — 2026-12-30
 
 Two fixes to how hewtd is run. No new config keys and no breaking changes.

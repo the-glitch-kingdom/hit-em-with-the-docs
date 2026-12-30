@@ -2,7 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [3.10.1] — 2026-12-30
+
+Two audit fixes. No new config keys and no breaking changes.
 
 - #136: `hewtd audit` no longer reports docs in the vault as misplaced. The placement rule reads `vault.root` from the config (default `.documentation/knowledge-base/`), so a custom root, a vault inside a domain folder and a docs folder in a sub-package work too. Any other unknown folder is still reported.
 - #137: `hewtd init` writes the docs root `README.md` with full frontmatter and a purpose, and placement accepts `README.md` at the docs root, so a new tree passes `hewtd audit` and `hewtd audit --strict`. For a README written by an earlier version, run `hewtd metadata-sync --fix`.

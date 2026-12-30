@@ -93,6 +93,20 @@ describe('Audit Rules', () => {
       // If domain can be detected from path, it should be valid
       expect(result.valid).toBe(true);
     });
+
+    it.each([
+      ['a fact in the vault', 'knowledge-base/facts/x.md', 'devops', ['.documentation/knowledge-base'], true],
+      ['a vault doc with no declared domain', 'knowledge-base/facts/x.md', undefined, ['.documentation/knowledge-base/'], true],
+      ['a custom vault root', 'ops/kb/facts/x.md', 'devops', ['.documentation/ops/kb'], true],
+      ['a vault nested in another domain folder', 'security/vault/facts/x.md', 'devops', ['.documentation/security/vault'], true],
+      ['a folder that only shares the vault name prefix', 'knowledge-base-old/x.md', 'devops', ['.documentation/knowledge-base'], false],
+      ['the default folder when the vault is elsewhere', 'knowledge-base/facts/x.md', 'devops', ['.documentation/kb'], false],
+      ['a vault equal to the docs root', 'nowhere/x.md', 'devops', ['.documentation'], false],
+      ['a vault above the docs root', 'nowhere/x.md', 'devops', ['.'], false],
+      ['no vault given', 'knowledge-base/facts/x.md', 'devops', undefined, false],
+    ])('vault placement (#136): %s', (_name, doc_path, declared, vault_roots, valid) => {
+      expect(check_file_placement(`.documentation/${doc_path}`, '.documentation', declared, vault_roots).valid).toBe(valid);
+    });
   });
 
   describe('checkFileSize', () => {

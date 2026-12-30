@@ -233,5 +233,13 @@
     ],
     "hook_block": null,
     "template_changes": null
+  },
+  "3.10.2": {
+    "summary": "Release process only: npm packages are now published by GitHub Actions with provenance. No behaviour changes.",
+    "config_keys": [],
+    "changed_defaults": [],
+    "behaviour_changes": [],
+    "hook_block": null,
+    "template_changes": null
   }
 }

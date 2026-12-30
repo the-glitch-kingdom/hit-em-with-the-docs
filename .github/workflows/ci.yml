@@ -59,6 +59,29 @@ jobs:
           files: ./coverage/coverage-final.json
           fail_ci_if_error: false
 
+  # The search commands and the session hooks, in Git Bash, PowerShell 7 and Windows PowerShell 5.1 (#138)
+  windows:
+    runs-on: windows-latest
+
+    env:
+      HEWTD_TEST_PREBUILT: '1' # these tests need no dist/
+      HEWTD_REQUIRE_SHELLS: '1'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test the search commands and session hooks
+        run: npx vitest run tests/integration/search-recipe-138.test.ts tests/integration/session-brief-installs-138.test.ts
+
   test-action:
     runs-on: ubuntu-latest
 

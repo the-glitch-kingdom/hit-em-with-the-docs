@@ -327,7 +327,7 @@ hewtd init --force
 
 **What to use it on**: Your project root folder (it creates a `.documentation` folder there).
 
-**What to expect**: Creates 53 files and folders organized into 15 categories like security, api, database, testing, etc. Each category gets an INDEX.md (table of contents) and REGISTRY.md (quick list).
+**What to expect**: Creates 53 files and folders organized into 15 categories like security, api, database, testing, etc. Each category gets an INDEX.md (table of contents) and REGISTRY.md (quick list). The new tree passes `hewtd audit`, including the root README.md, which is yours to edit; keep its frontmatter.
 
 ---
 

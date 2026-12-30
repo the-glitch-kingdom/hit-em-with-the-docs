@@ -125,7 +125,7 @@ Use Bash to run these. They're all available via `npx --no @theglitchking/hit-em
 |---|---|
 | `hewtd init` | Once, at project setup. Idempotent with `--force`. |
 | `hewtd maintain` | After adding/changing docs. Updates indexes, runs full audit. |
-| `hewtd audit` | Spot-check compliance. Exits 1 on errors. |
+| `hewtd audit` | Spot-check compliance. Exits 1 on errors. Placement accepts domain folders, `drafts/`, `reports/`, the vault (`vault.root`) and `README.md` at the docs root. |
 | `hewtd audit --strict` | CI gate. Exits 1 on any error OR any KB-coded violation. Stylistic warnings (naming, placement) don't fail strict. |
 | `hewtd link-check` | Validate internal links. Run after moves/renames. |
 | `hewtd metadata-sync --fix` | Backfill missing frontmatter fields. |

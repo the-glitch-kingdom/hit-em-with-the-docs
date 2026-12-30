@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+- #136: `hewtd audit` no longer reports docs in the vault as misplaced. The placement rule reads `vault.root` from the config (default `.documentation/knowledge-base/`), so a custom root, a vault inside a domain folder and a docs folder in a sub-package work too. Any other unknown folder is still reported.
+- #137: `hewtd init` writes the docs root `README.md` with full frontmatter and a purpose, and placement accepts `README.md` at the docs root, so a new tree passes `hewtd audit` and `hewtd audit --strict`. For a README written by an earlier version, run `hewtd metadata-sync --fix`.
+
 ## [3.10.0] — 2026-12-09
 
 Two opt-in coverage features after 3.9.0. One new optional config key, `coverage.modules` (default unset), and one new command, `hewtd reference`. With `coverage.modules` unset and no reference docs present, every existing output is byte-identical to 3.9.0. The #120 invariants hold: values are never stated, nothing 3.9.0 withholds becomes visible, and no security check it holds is released.
